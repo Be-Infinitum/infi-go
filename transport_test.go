@@ -6,10 +6,12 @@ package infi
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"reflect"
 	"regexp"
 	"sync"
@@ -458,8 +460,27 @@ func TestPaginationWithRealList(t *testing.T) {
 }
 
 func TestEveryContractOperationHasAClientMethod(t *testing.T) {
-	if len(Operations) != 28 {
-		t.Fatalf("operations = %d, expected 28", len(Operations))
+	raw, err := os.ReadFile("api/openapi.sdk.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var contract struct {
+		Paths map[string]map[string]json.RawMessage `json:"paths"`
+	}
+	if err := json.Unmarshal(raw, &contract); err != nil {
+		t.Fatal(err)
+	}
+	want := 0
+	for _, item := range contract.Paths {
+		for k := range item {
+			switch k {
+			case "get", "put", "post", "delete", "patch":
+				want++
+			}
+		}
+	}
+	if len(Operations) != want {
+		t.Fatalf("operations = %d, contract has %d", len(Operations), want)
 	}
 	c, err := New("sk_test_x")
 	if err != nil {
