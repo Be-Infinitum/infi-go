@@ -20,7 +20,7 @@ func run(ctx context.Context, client *infi.Client) error {
 		Body: infi.ProductOfferValues{
 			Name:         "Summaries API",
 			PricingModel: infi.ProductOfferValuesPricingModelUsage,
-			Currency:     "BRL",
+			Currency:     "USD",
 			Usage:        &infi.ProductOfferUsage{Unit: "request", UnitAmount: "0.05", Aggregation: infi.ProductOfferUsageAggregationCount},
 		},
 	})

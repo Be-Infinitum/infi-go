@@ -21,7 +21,7 @@ func run(ctx context.Context, client *infi.Client) error {
 		Body: infi.ProductOfferValues{
 			Name:         "PDF Guide",
 			PricingModel: infi.ProductOfferValuesPricingModelOneTime,
-			Currency:     "BRL",
+			Currency:     "USD",
 			BasePrice:    infi.Ptr("19.00"),
 		},
 	})

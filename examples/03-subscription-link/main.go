@@ -17,7 +17,7 @@ func run(ctx context.Context, client *infi.Client) error {
 			Name:         "Monthly Club",
 			Description:  infi.Ptr(description),
 			PricingModel: infi.ProductOfferValuesPricingModelSubscription,
-			Currency:     "BRL",
+			Currency:     "USD",
 			BasePrice:    infi.Ptr("29.90"),
 			BillingCycle: infi.Ptr(infi.ProductOfferValuesBillingCycleMonthly),
 		}

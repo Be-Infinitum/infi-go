@@ -10,9 +10,11 @@ type Resources struct {
 	Config           *ConfigService
 	CustomerSessions *CustomerSessionsService
 	Customers        *CustomersService
+	Licenses         *LicensesService
 	Links            *LinksService
 	Payments         *PaymentsService
 	Products         *ProductsService
+	Subscriptions    *SubscriptionsService
 	Usage            *UsageService
 	Webhooks         *WebhooksService
 }
@@ -23,9 +25,11 @@ func newResources(c *Client) Resources {
 		Config:           &ConfigService{c: c},
 		CustomerSessions: &CustomerSessionsService{c: c},
 		Customers:        &CustomersService{c: c},
+		Licenses:         &LicensesService{c: c},
 		Links:            &LinksService{c: c},
 		Payments:         &PaymentsService{c: c},
 		Products:         &ProductsService{c: c},
+		Subscriptions:    &SubscriptionsService{c: c},
 		Usage:            &UsageService{c: c},
 		Webhooks:         &WebhooksService{c: c},
 	}
@@ -43,6 +47,9 @@ type CustomerSessionsService struct{ c *Client }
 // CustomersService groups the operations of the tag.
 type CustomersService struct{ c *Client }
 
+// LicensesService groups the operations of the tag.
+type LicensesService struct{ c *Client }
+
 // LinksService groups the operations of the tag.
 type LinksService struct{ c *Client }
 
@@ -51,6 +58,9 @@ type PaymentsService struct{ c *Client }
 
 // ProductsService groups the operations of the tag.
 type ProductsService struct{ c *Client }
+
+// SubscriptionsService groups the operations of the tag.
+type SubscriptionsService struct{ c *Client }
 
 // UsageService groups the operations of the tag.
 type UsageService struct{ c *Client }
@@ -304,6 +314,51 @@ func (s *CustomersService) CreditWallet(ctx context.Context, in CustomersCreditW
 	return &out, nil
 }
 
+// LicensesActivateInput gathers the parameters of licenses_activate.
+type LicensesActivateInput struct {
+	Body LicensesActivateJSONRequestBody
+}
+
+// POST /v1/licenses/activate (scope licenses:write): Activate a license key on one instance (a machine, a site)
+func (s *LicensesService) Activate(ctx context.Context, in LicensesActivateInput, opts ...CallOption) (*LicenseActivated, error) {
+	req := request{method: "POST", path: "/v1/licenses/activate", body: in.Body}
+	var out LicenseActivated
+	if err := s.c.do(ctx, req, opts, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// LicensesDeactivateInput gathers the parameters of licenses_deactivate.
+type LicensesDeactivateInput struct {
+	Body LicensesDeactivateJSONRequestBody
+}
+
+// POST /v1/licenses/deactivate (scope licenses:write): Free an instance's slot
+func (s *LicensesService) Deactivate(ctx context.Context, in LicensesDeactivateInput, opts ...CallOption) (*LicenseDeactivated, error) {
+	req := request{method: "POST", path: "/v1/licenses/deactivate", body: in.Body}
+	var out LicenseDeactivated
+	if err := s.c.do(ctx, req, opts, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// LicensesValidateInput gathers the parameters of licenses_validate.
+type LicensesValidateInput struct {
+	Body LicensesValidateJSONRequestBody
+}
+
+// POST /v1/licenses/validate (scope licenses:write): Check whether a license key (and one of its instances) unlocks the app now
+func (s *LicensesService) Validate(ctx context.Context, in LicensesValidateInput, opts ...CallOption) (*LicenseValidated, error) {
+	req := request{method: "POST", path: "/v1/licenses/validate", body: in.Body}
+	var out LicenseValidated
+	if err := s.c.do(ctx, req, opts, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // LinksGetDraftPath holds the path parameters of links_get_draft.
 type LinksGetDraftPath struct {
 	DraftKey string `path:"draftKey"`
@@ -544,6 +599,111 @@ func (s *ProductsService) CreateDeliverableUpload(ctx context.Context, in Produc
 	return &out, nil
 }
 
+// SubscriptionsListQuery holds the query parameters of subscriptions_list.
+type SubscriptionsListQuery struct {
+	Status     *string `query:"status"`
+	CustomerId *string `query:"customerId"`
+	Limit      *int    `query:"limit"`
+	Cursor     *string `query:"cursor"`
+}
+
+// SubscriptionsListInput gathers the parameters of subscriptions_list.
+type SubscriptionsListInput struct {
+	Query SubscriptionsListQuery
+}
+
+// GET /v1/subscriptions (scope subscriptions:read): List subscriptions
+func (s *SubscriptionsService) List(ctx context.Context, in SubscriptionsListInput, opts ...CallOption) (*SubscriptionsList200JSONResponseBody, error) {
+	req := request{method: "GET", path: "/v1/subscriptions", query: in.Query}
+	var out SubscriptionsList200JSONResponseBody
+	if err := s.c.do(ctx, req, opts, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// SubscriptionsGetPath holds the path parameters of subscriptions_get.
+type SubscriptionsGetPath struct {
+	SubscriptionId string `path:"subscriptionId"`
+}
+
+// SubscriptionsGetInput gathers the parameters of subscriptions_get.
+type SubscriptionsGetInput struct {
+	Path SubscriptionsGetPath
+}
+
+// GET /v1/subscriptions/{subscriptionId} (scope subscriptions:read): Get a subscription
+func (s *SubscriptionsService) Get(ctx context.Context, in SubscriptionsGetInput, opts ...CallOption) (*PublicSubscription, error) {
+	req := request{method: "GET", path: "/v1/subscriptions/{subscriptionId}", pathParams: in.Path}
+	var out PublicSubscription
+	if err := s.c.do(ctx, req, opts, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// SubscriptionsCancelPath holds the path parameters of subscriptions_cancel.
+type SubscriptionsCancelPath struct {
+	SubscriptionId string `path:"subscriptionId"`
+}
+
+// SubscriptionsCancelInput gathers the parameters of subscriptions_cancel.
+type SubscriptionsCancelInput struct {
+	Path SubscriptionsCancelPath
+	Body *SubscriptionsCancelJSONRequestBody
+}
+
+// POST /v1/subscriptions/{subscriptionId}/cancel (scope subscriptions:write): Cancel a subscription
+func (s *SubscriptionsService) Cancel(ctx context.Context, in SubscriptionsCancelInput, opts ...CallOption) (*PublicSubscription, error) {
+	req := request{method: "POST", path: "/v1/subscriptions/{subscriptionId}/cancel", pathParams: in.Path, body: in.Body}
+	var out PublicSubscription
+	if err := s.c.do(ctx, req, opts, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// SubscriptionsChangeOptionPath holds the path parameters of subscriptions_change_option.
+type SubscriptionsChangeOptionPath struct {
+	SubscriptionId string `path:"subscriptionId"`
+}
+
+// SubscriptionsChangeOptionInput gathers the parameters of subscriptions_change_option.
+type SubscriptionsChangeOptionInput struct {
+	Path SubscriptionsChangeOptionPath
+	Body SubscriptionsChangeOptionJSONRequestBody
+}
+
+// POST /v1/subscriptions/{subscriptionId}/change-option (scope subscriptions:write): Move a subscription to another price option
+func (s *SubscriptionsService) ChangeOption(ctx context.Context, in SubscriptionsChangeOptionInput, opts ...CallOption) (*PublicSubscription, error) {
+	req := request{method: "POST", path: "/v1/subscriptions/{subscriptionId}/change-option", pathParams: in.Path, body: in.Body}
+	var out PublicSubscription
+	if err := s.c.do(ctx, req, opts, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// SubscriptionsUncancelPath holds the path parameters of subscriptions_uncancel.
+type SubscriptionsUncancelPath struct {
+	SubscriptionId string `path:"subscriptionId"`
+}
+
+// SubscriptionsUncancelInput gathers the parameters of subscriptions_uncancel.
+type SubscriptionsUncancelInput struct {
+	Path SubscriptionsUncancelPath
+}
+
+// POST /v1/subscriptions/{subscriptionId}/uncancel (scope subscriptions:write): Undo a cancellation at the period end
+func (s *SubscriptionsService) Uncancel(ctx context.Context, in SubscriptionsUncancelInput, opts ...CallOption) (*PublicSubscription, error) {
+	req := request{method: "POST", path: "/v1/subscriptions/{subscriptionId}/uncancel", pathParams: in.Path}
+	var out PublicSubscription
+	if err := s.c.do(ctx, req, opts, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // UsageGetQuery holds the query parameters of usage_get.
 type UsageGetQuery struct {
 	EnrollmentId string  `query:"enrollmentId"`
@@ -633,6 +793,9 @@ var Operations = []Operation{
 	{OperationID: "customers_get", Tag: "customers", Service: "Customers", Method: "Get", HTTPMethod: "GET", Path: "/v1/customers/{customerId}", Scope: "customers:read"},
 	{OperationID: "customers_get_wallet", Tag: "customers", Service: "Customers", Method: "GetWallet", HTTPMethod: "GET", Path: "/v1/customers/{enrollmentId}/wallet", Scope: "customers:read"},
 	{OperationID: "customers_credit_wallet", Tag: "customers", Service: "Customers", Method: "CreditWallet", HTTPMethod: "POST", Path: "/v1/customers/{enrollmentId}/wallet/credit", Scope: "customers:write"},
+	{OperationID: "licenses_activate", Tag: "licenses", Service: "Licenses", Method: "Activate", HTTPMethod: "POST", Path: "/v1/licenses/activate", Scope: "licenses:write"},
+	{OperationID: "licenses_deactivate", Tag: "licenses", Service: "Licenses", Method: "Deactivate", HTTPMethod: "POST", Path: "/v1/licenses/deactivate", Scope: "licenses:write"},
+	{OperationID: "licenses_validate", Tag: "licenses", Service: "Licenses", Method: "Validate", HTTPMethod: "POST", Path: "/v1/licenses/validate", Scope: "licenses:write"},
 	{OperationID: "links_get_draft", Tag: "links", Service: "Links", Method: "GetDraft", HTTPMethod: "GET", Path: "/v1/links/drafts/{draftKey}", Scope: "links:write"},
 	{OperationID: "links_save_draft", Tag: "links", Service: "Links", Method: "SaveDraft", HTTPMethod: "PUT", Path: "/v1/links/drafts/{draftKey}", Scope: "links:write"},
 	{OperationID: "links_publish_draft", Tag: "links", Service: "Links", Method: "PublishDraft", HTTPMethod: "POST", Path: "/v1/links/drafts/{draftKey}/publish", Scope: "links:write"},
@@ -644,6 +807,11 @@ var Operations = []Operation{
 	{OperationID: "products_get_deliverable", Tag: "products", Service: "Products", Method: "GetDeliverable", HTTPMethod: "GET", Path: "/v1/products/{productId}/deliverable", Scope: "products:write"},
 	{OperationID: "products_set_deliverable", Tag: "products", Service: "Products", Method: "SetDeliverable", HTTPMethod: "PUT", Path: "/v1/products/{productId}/deliverable", Scope: "products:write"},
 	{OperationID: "products_create_deliverable_upload", Tag: "products", Service: "Products", Method: "CreateDeliverableUpload", HTTPMethod: "POST", Path: "/v1/products/{productId}/deliverable/upload", Scope: "products:write"},
+	{OperationID: "subscriptions_list", Tag: "subscriptions", Service: "Subscriptions", Method: "List", HTTPMethod: "GET", Path: "/v1/subscriptions", Scope: "subscriptions:read"},
+	{OperationID: "subscriptions_get", Tag: "subscriptions", Service: "Subscriptions", Method: "Get", HTTPMethod: "GET", Path: "/v1/subscriptions/{subscriptionId}", Scope: "subscriptions:read"},
+	{OperationID: "subscriptions_cancel", Tag: "subscriptions", Service: "Subscriptions", Method: "Cancel", HTTPMethod: "POST", Path: "/v1/subscriptions/{subscriptionId}/cancel", Scope: "subscriptions:write"},
+	{OperationID: "subscriptions_change_option", Tag: "subscriptions", Service: "Subscriptions", Method: "ChangeOption", HTTPMethod: "POST", Path: "/v1/subscriptions/{subscriptionId}/change-option", Scope: "subscriptions:write"},
+	{OperationID: "subscriptions_uncancel", Tag: "subscriptions", Service: "Subscriptions", Method: "Uncancel", HTTPMethod: "POST", Path: "/v1/subscriptions/{subscriptionId}/uncancel", Scope: "subscriptions:write"},
 	{OperationID: "usage_get", Tag: "usage", Service: "Usage", Method: "Get", HTTPMethod: "GET", Path: "/v1/usage", Scope: "usage:read"},
 	{OperationID: "usage_record", Tag: "usage", Service: "Usage", Method: "Record", HTTPMethod: "POST", Path: "/v1/usage/events", Scope: "usage:write"},
 	{OperationID: "webhooks_list", Tag: "webhooks", Service: "Webhooks", Method: "List", HTTPMethod: "GET", Path: "/v1/webhooks", Scope: "config:read"},

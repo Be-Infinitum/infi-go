@@ -20,7 +20,7 @@ func run(ctx context.Context, client *infi.Client) error {
 			Name:         "1h Mentoring",
 			Description:  infi.Ptr("A one-on-one session"),
 			PricingModel: infi.ProductOfferValuesPricingModelOneTime,
-			Currency:     "BRL",
+			Currency:     "USD",
 			BasePrice:    infi.Ptr("150.00"),
 		},
 	})

@@ -21,7 +21,7 @@ func run(ctx context.Context, client *infi.Client) error {
 		Body: infi.ProductOfferValues{
 			Name:         "Portal Plan",
 			PricingModel: infi.ProductOfferValuesPricingModelSubscription,
-			Currency:     "BRL",
+			Currency:     "USD",
 			BasePrice:    infi.Ptr("19.90"),
 			BillingCycle: infi.Ptr(infi.ProductOfferValuesBillingCycleMonthly),
 		},

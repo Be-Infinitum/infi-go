@@ -24,7 +24,7 @@ func run(ctx context.Context, client *infi.Client) error {
 			Name:         infi.Ptr("AI Credits"),
 			Type:         infi.CompanyProductTypeAgent,
 			PricingModel: infi.CompanyProductPricingModelPrepaid,
-			Currency:     infi.Ptr("BRL"),
+			Currency:     infi.Ptr("USD"),
 			BasePrice:    infi.Ptr("0"),
 			BillingCycle: infi.Ptr(infi.CompanyProductBillingCycleMonthly),
 			Meters:       infi.Ptr([]infi.CompanyMeter{{Key: "tokens", Unit: "token", Aggregation: infi.CompanyMeterAggregationSum}}),
