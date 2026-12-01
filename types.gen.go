@@ -419,6 +419,30 @@ func (e DeliverableKind) Valid() bool {
 	}
 }
 
+// Defines values for LicenseAnswerLicenseKeyStatus.
+const (
+	LicenseAnswerLicenseKeyStatusActive   LicenseAnswerLicenseKeyStatus = "active"
+	LicenseAnswerLicenseKeyStatusDisabled LicenseAnswerLicenseKeyStatus = "disabled"
+	LicenseAnswerLicenseKeyStatusExpired  LicenseAnswerLicenseKeyStatus = "expired"
+	LicenseAnswerLicenseKeyStatusInactive LicenseAnswerLicenseKeyStatus = "inactive"
+)
+
+// Valid indicates whether the value is a known member of the LicenseAnswerLicenseKeyStatus enum.
+func (e LicenseAnswerLicenseKeyStatus) Valid() bool {
+	switch e {
+	case LicenseAnswerLicenseKeyStatusActive:
+		return true
+	case LicenseAnswerLicenseKeyStatusDisabled:
+		return true
+	case LicenseAnswerLicenseKeyStatusExpired:
+		return true
+	case LicenseAnswerLicenseKeyStatusInactive:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for LinkAppearanceFont.
 const (
 	LinkAppearanceFontEmpty       LinkAppearanceFont = ""
@@ -464,6 +488,7 @@ const (
 	PaymentFailureCodeCardInvalid            PaymentFailureCode = "card_invalid"
 	PaymentFailureCodeCardStolen             PaymentFailureCode = "card_stolen"
 	PaymentFailureCodeDoNotHonor             PaymentFailureCode = "do_not_honor"
+	PaymentFailureCodeExpired                PaymentFailureCode = "expired"
 	PaymentFailureCodeInsufficientFunds      PaymentFailureCode = "insufficient_funds"
 	PaymentFailureCodeLessThannil            PaymentFailureCode = "<nil>"
 	PaymentFailureCodeMandateRefused         PaymentFailureCode = "mandate_refused"
@@ -490,6 +515,8 @@ func (e PaymentFailureCode) Valid() bool {
 		return true
 	case PaymentFailureCodeDoNotHonor:
 		return true
+	case PaymentFailureCodeExpired:
+		return true
 	case PaymentFailureCodeInsufficientFunds:
 		return true
 	case PaymentFailureCodeLessThannil:
@@ -511,14 +538,20 @@ func (e PaymentFailureCode) Valid() bool {
 
 // Defines values for PaymentMethod.
 const (
-	PaymentMethodCard PaymentMethod = "card"
-	PaymentMethodPix  PaymentMethod = "pix"
+	PaymentMethodBankTransfer PaymentMethod = "bank_transfer"
+	PaymentMethodCard         PaymentMethod = "card"
+	PaymentMethodCrypto       PaymentMethod = "crypto"
+	PaymentMethodPix          PaymentMethod = "pix"
 )
 
 // Valid indicates whether the value is a known member of the PaymentMethod enum.
 func (e PaymentMethod) Valid() bool {
 	switch e {
+	case PaymentMethodBankTransfer:
+		return true
 	case PaymentMethodCard:
+		return true
+	case PaymentMethodCrypto:
 		return true
 	case PaymentMethodPix:
 		return true
@@ -548,6 +581,51 @@ func (e PaymentStatus) Valid() bool {
 	case PaymentStatusPending:
 		return true
 	case PaymentStatusRefunded:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for PaymentLinkChoiceBillingCycle.
+const (
+	PaymentLinkChoiceBillingCycleAnnual  PaymentLinkChoiceBillingCycle = "annual"
+	PaymentLinkChoiceBillingCycleMonthly PaymentLinkChoiceBillingCycle = "monthly"
+	PaymentLinkChoiceBillingCycleWeekly  PaymentLinkChoiceBillingCycle = "weekly"
+)
+
+// Valid indicates whether the value is a known member of the PaymentLinkChoiceBillingCycle enum.
+func (e PaymentLinkChoiceBillingCycle) Valid() bool {
+	switch e {
+	case PaymentLinkChoiceBillingCycleAnnual:
+		return true
+	case PaymentLinkChoiceBillingCycleMonthly:
+		return true
+	case PaymentLinkChoiceBillingCycleWeekly:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for PaymentLinkChoicePricingModel.
+const (
+	PaymentLinkChoicePricingModelOneTime      PaymentLinkChoicePricingModel = "one_time"
+	PaymentLinkChoicePricingModelPrepaid      PaymentLinkChoicePricingModel = "prepaid"
+	PaymentLinkChoicePricingModelSubscription PaymentLinkChoicePricingModel = "subscription"
+	PaymentLinkChoicePricingModelUsage        PaymentLinkChoicePricingModel = "usage"
+)
+
+// Valid indicates whether the value is a known member of the PaymentLinkChoicePricingModel enum.
+func (e PaymentLinkChoicePricingModel) Valid() bool {
+	switch e {
+	case PaymentLinkChoicePricingModelOneTime:
+		return true
+	case PaymentLinkChoicePricingModelPrepaid:
+		return true
+	case PaymentLinkChoicePricingModelSubscription:
+		return true
+	case PaymentLinkChoicePricingModelUsage:
 		return true
 	default:
 		return false
@@ -598,16 +676,16 @@ func (e ProductType) Valid() bool {
 
 // Defines values for ProductMediaType.
 const (
-	Image ProductMediaType = "image"
-	Video ProductMediaType = "video"
+	ProductMediaTypeImage ProductMediaType = "image"
+	ProductMediaTypeVideo ProductMediaType = "video"
 )
 
 // Valid indicates whether the value is a known member of the ProductMediaType enum.
 func (e ProductMediaType) Valid() bool {
 	switch e {
-	case Image:
+	case ProductMediaTypeImage:
 		return true
-	case Video:
+	case ProductMediaTypeVideo:
 		return true
 	default:
 		return false
@@ -658,13 +736,13 @@ func (e ProductOfferValuesBillingCycle) Valid() bool {
 
 // Defines values for ProductOfferValuesCurrency.
 const (
-	BRL ProductOfferValuesCurrency = "BRL"
+	USD ProductOfferValuesCurrency = "USD"
 )
 
 // Valid indicates whether the value is a known member of the ProductOfferValuesCurrency enum.
 func (e ProductOfferValuesCurrency) Valid() bool {
 	switch e {
-	case BRL:
+	case USD:
 		return true
 	default:
 		return false
@@ -692,6 +770,75 @@ func (e ProductOfferValuesPricingModel) Valid() bool {
 	}
 }
 
+// Defines values for PublicSubscriptionBillingCycle.
+const (
+	PublicSubscriptionBillingCycleAnnual  PublicSubscriptionBillingCycle = "annual"
+	PublicSubscriptionBillingCycleMonthly PublicSubscriptionBillingCycle = "monthly"
+	PublicSubscriptionBillingCycleWeekly  PublicSubscriptionBillingCycle = "weekly"
+)
+
+// Valid indicates whether the value is a known member of the PublicSubscriptionBillingCycle enum.
+func (e PublicSubscriptionBillingCycle) Valid() bool {
+	switch e {
+	case PublicSubscriptionBillingCycleAnnual:
+		return true
+	case PublicSubscriptionBillingCycleMonthly:
+		return true
+	case PublicSubscriptionBillingCycleWeekly:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for PublicSubscriptionCancelRequestedBy.
+const (
+	PublicSubscriptionCancelRequestedByBuyer    PublicSubscriptionCancelRequestedBy = "buyer"
+	PublicSubscriptionCancelRequestedByMerchant PublicSubscriptionCancelRequestedBy = "merchant"
+)
+
+// Valid indicates whether the value is a known member of the PublicSubscriptionCancelRequestedBy enum.
+func (e PublicSubscriptionCancelRequestedBy) Valid() bool {
+	switch e {
+	case PublicSubscriptionCancelRequestedByBuyer:
+		return true
+	case PublicSubscriptionCancelRequestedByMerchant:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for PublicSubscriptionStatus.
+const (
+	PublicSubscriptionStatusActive     PublicSubscriptionStatus = "active"
+	PublicSubscriptionStatusCanceled   PublicSubscriptionStatus = "canceled"
+	PublicSubscriptionStatusIncomplete PublicSubscriptionStatus = "incomplete"
+	PublicSubscriptionStatusPastDue    PublicSubscriptionStatus = "past_due"
+	PublicSubscriptionStatusPaused     PublicSubscriptionStatus = "paused"
+	PublicSubscriptionStatusTrialing   PublicSubscriptionStatus = "trialing"
+)
+
+// Valid indicates whether the value is a known member of the PublicSubscriptionStatus enum.
+func (e PublicSubscriptionStatus) Valid() bool {
+	switch e {
+	case PublicSubscriptionStatusActive:
+		return true
+	case PublicSubscriptionStatusCanceled:
+		return true
+	case PublicSubscriptionStatusIncomplete:
+		return true
+	case PublicSubscriptionStatusPastDue:
+		return true
+	case PublicSubscriptionStatusPaused:
+		return true
+	case PublicSubscriptionStatusTrialing:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for PutDeliverableRequestKind.
 const (
 	PutDeliverableRequestKindFile PutDeliverableRequestKind = "file"
@@ -712,31 +859,85 @@ func (e PutDeliverableRequestKind) Valid() bool {
 
 // Defines values for SiteFieldType.
 const (
-	Choice   SiteFieldType = "choice"
-	Color    SiteFieldType = "color"
-	List     SiteFieldType = "list"
-	Text     SiteFieldType = "text"
-	Textarea SiteFieldType = "textarea"
-	Toggle   SiteFieldType = "toggle"
-	Url      SiteFieldType = "url"
+	SiteFieldTypeChoice   SiteFieldType = "choice"
+	SiteFieldTypeColor    SiteFieldType = "color"
+	SiteFieldTypeDatetime SiteFieldType = "datetime"
+	SiteFieldTypeEmbed    SiteFieldType = "embed"
+	SiteFieldTypeImage    SiteFieldType = "image"
+	SiteFieldTypeList     SiteFieldType = "list"
+	SiteFieldTypeText     SiteFieldType = "text"
+	SiteFieldTypeTextarea SiteFieldType = "textarea"
+	SiteFieldTypeToggle   SiteFieldType = "toggle"
+	SiteFieldTypeUrl      SiteFieldType = "url"
+	SiteFieldTypeVideo    SiteFieldType = "video"
 )
 
 // Valid indicates whether the value is a known member of the SiteFieldType enum.
 func (e SiteFieldType) Valid() bool {
 	switch e {
-	case Choice:
+	case SiteFieldTypeChoice:
 		return true
-	case Color:
+	case SiteFieldTypeColor:
 		return true
-	case List:
+	case SiteFieldTypeDatetime:
 		return true
-	case Text:
+	case SiteFieldTypeEmbed:
 		return true
-	case Textarea:
+	case SiteFieldTypeImage:
 		return true
-	case Toggle:
+	case SiteFieldTypeList:
 		return true
-	case Url:
+	case SiteFieldTypeText:
+		return true
+	case SiteFieldTypeTextarea:
+		return true
+	case SiteFieldTypeToggle:
+		return true
+	case SiteFieldTypeUrl:
+		return true
+	case SiteFieldTypeVideo:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for SubscriptionCancelRequestReasonCode.
+const (
+	Fraudulent          SubscriptionCancelRequestReasonCode = "fraudulent"
+	Nonpayment          SubscriptionCancelRequestReasonCode = "nonpayment"
+	Other               SubscriptionCancelRequestReasonCode = "other"
+	RequestedByCustomer SubscriptionCancelRequestReasonCode = "requested_by_customer"
+)
+
+// Valid indicates whether the value is a known member of the SubscriptionCancelRequestReasonCode enum.
+func (e SubscriptionCancelRequestReasonCode) Valid() bool {
+	switch e {
+	case Fraudulent:
+		return true
+	case Nonpayment:
+		return true
+	case Other:
+		return true
+	case RequestedByCustomer:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for SubscriptionCancelRequestWhen.
+const (
+	Now       SubscriptionCancelRequestWhen = "now"
+	PeriodEnd SubscriptionCancelRequestWhen = "period_end"
+)
+
+// Valid indicates whether the value is a known member of the SubscriptionCancelRequestWhen enum.
+func (e SubscriptionCancelRequestWhen) Valid() bool {
+	switch e {
+	case Now:
+		return true
+	case PeriodEnd:
 		return true
 	default:
 		return false
@@ -926,6 +1127,78 @@ func (e DraftChangedErrorCode) Valid() bool {
 	}
 }
 
+// Defines values for LicenseActivatedLicenseKeyStatus.
+const (
+	LicenseActivatedLicenseKeyStatusActive   LicenseActivatedLicenseKeyStatus = "active"
+	LicenseActivatedLicenseKeyStatusDisabled LicenseActivatedLicenseKeyStatus = "disabled"
+	LicenseActivatedLicenseKeyStatusExpired  LicenseActivatedLicenseKeyStatus = "expired"
+	LicenseActivatedLicenseKeyStatusInactive LicenseActivatedLicenseKeyStatus = "inactive"
+)
+
+// Valid indicates whether the value is a known member of the LicenseActivatedLicenseKeyStatus enum.
+func (e LicenseActivatedLicenseKeyStatus) Valid() bool {
+	switch e {
+	case LicenseActivatedLicenseKeyStatusActive:
+		return true
+	case LicenseActivatedLicenseKeyStatusDisabled:
+		return true
+	case LicenseActivatedLicenseKeyStatusExpired:
+		return true
+	case LicenseActivatedLicenseKeyStatusInactive:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for LicenseDeactivatedLicenseKeyStatus.
+const (
+	LicenseDeactivatedLicenseKeyStatusActive   LicenseDeactivatedLicenseKeyStatus = "active"
+	LicenseDeactivatedLicenseKeyStatusDisabled LicenseDeactivatedLicenseKeyStatus = "disabled"
+	LicenseDeactivatedLicenseKeyStatusExpired  LicenseDeactivatedLicenseKeyStatus = "expired"
+	LicenseDeactivatedLicenseKeyStatusInactive LicenseDeactivatedLicenseKeyStatus = "inactive"
+)
+
+// Valid indicates whether the value is a known member of the LicenseDeactivatedLicenseKeyStatus enum.
+func (e LicenseDeactivatedLicenseKeyStatus) Valid() bool {
+	switch e {
+	case LicenseDeactivatedLicenseKeyStatusActive:
+		return true
+	case LicenseDeactivatedLicenseKeyStatusDisabled:
+		return true
+	case LicenseDeactivatedLicenseKeyStatusExpired:
+		return true
+	case LicenseDeactivatedLicenseKeyStatusInactive:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for LicenseValidatedLicenseKeyStatus.
+const (
+	LicenseValidatedLicenseKeyStatusActive   LicenseValidatedLicenseKeyStatus = "active"
+	LicenseValidatedLicenseKeyStatusDisabled LicenseValidatedLicenseKeyStatus = "disabled"
+	LicenseValidatedLicenseKeyStatusExpired  LicenseValidatedLicenseKeyStatus = "expired"
+	LicenseValidatedLicenseKeyStatusInactive LicenseValidatedLicenseKeyStatus = "inactive"
+)
+
+// Valid indicates whether the value is a known member of the LicenseValidatedLicenseKeyStatus enum.
+func (e LicenseValidatedLicenseKeyStatus) Valid() bool {
+	switch e {
+	case LicenseValidatedLicenseKeyStatusActive:
+		return true
+	case LicenseValidatedLicenseKeyStatusDisabled:
+		return true
+	case LicenseValidatedLicenseKeyStatusExpired:
+		return true
+	case LicenseValidatedLicenseKeyStatusInactive:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for PlanChangedErrorCode.
 const (
 	PlanChangedErrorCodePlanChanged PlanChangedErrorCode = "plan_changed"
@@ -1030,19 +1303,19 @@ func (e CustomerSessionsVerify200JSONResponseBodyAccessKind) Valid() bool {
 
 // Defines values for CustomerSessionsVerify200JSONResponseBodyAccessSubscriptionStatus.
 const (
-	Active   CustomerSessionsVerify200JSONResponseBodyAccessSubscriptionStatus = "active"
-	PastDue  CustomerSessionsVerify200JSONResponseBodyAccessSubscriptionStatus = "past_due"
-	Trialing CustomerSessionsVerify200JSONResponseBodyAccessSubscriptionStatus = "trialing"
+	CustomerSessionsVerify200JSONResponseBodyAccessSubscriptionStatusActive   CustomerSessionsVerify200JSONResponseBodyAccessSubscriptionStatus = "active"
+	CustomerSessionsVerify200JSONResponseBodyAccessSubscriptionStatusPastDue  CustomerSessionsVerify200JSONResponseBodyAccessSubscriptionStatus = "past_due"
+	CustomerSessionsVerify200JSONResponseBodyAccessSubscriptionStatusTrialing CustomerSessionsVerify200JSONResponseBodyAccessSubscriptionStatus = "trialing"
 )
 
 // Valid indicates whether the value is a known member of the CustomerSessionsVerify200JSONResponseBodyAccessSubscriptionStatus enum.
 func (e CustomerSessionsVerify200JSONResponseBodyAccessSubscriptionStatus) Valid() bool {
 	switch e {
-	case Active:
+	case CustomerSessionsVerify200JSONResponseBodyAccessSubscriptionStatusActive:
 		return true
-	case PastDue:
+	case CustomerSessionsVerify200JSONResponseBodyAccessSubscriptionStatusPastDue:
 		return true
-	case Trialing:
+	case CustomerSessionsVerify200JSONResponseBodyAccessSubscriptionStatusTrialing:
 		return true
 	default:
 		return false
@@ -1097,6 +1370,246 @@ func (e CustomersListParamsStage) Valid() bool {
 	case CustomersListParamsStageConverted:
 		return true
 	case CustomersListParamsStageLead:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for LicensesActivate200JSONResponseBodyLicenseKeyStatus.
+const (
+	LicensesActivate200JSONResponseBodyLicenseKeyStatusActive   LicensesActivate200JSONResponseBodyLicenseKeyStatus = "active"
+	LicensesActivate200JSONResponseBodyLicenseKeyStatusDisabled LicensesActivate200JSONResponseBodyLicenseKeyStatus = "disabled"
+	LicensesActivate200JSONResponseBodyLicenseKeyStatusExpired  LicensesActivate200JSONResponseBodyLicenseKeyStatus = "expired"
+	LicensesActivate200JSONResponseBodyLicenseKeyStatusInactive LicensesActivate200JSONResponseBodyLicenseKeyStatus = "inactive"
+)
+
+// Valid indicates whether the value is a known member of the LicensesActivate200JSONResponseBodyLicenseKeyStatus enum.
+func (e LicensesActivate200JSONResponseBodyLicenseKeyStatus) Valid() bool {
+	switch e {
+	case LicensesActivate200JSONResponseBodyLicenseKeyStatusActive:
+		return true
+	case LicensesActivate200JSONResponseBodyLicenseKeyStatusDisabled:
+		return true
+	case LicensesActivate200JSONResponseBodyLicenseKeyStatusExpired:
+		return true
+	case LicensesActivate200JSONResponseBodyLicenseKeyStatusInactive:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for LicensesActivate400JSONResponseBodyLicenseKeyStatus.
+const (
+	LicensesActivate400JSONResponseBodyLicenseKeyStatusActive   LicensesActivate400JSONResponseBodyLicenseKeyStatus = "active"
+	LicensesActivate400JSONResponseBodyLicenseKeyStatusDisabled LicensesActivate400JSONResponseBodyLicenseKeyStatus = "disabled"
+	LicensesActivate400JSONResponseBodyLicenseKeyStatusExpired  LicensesActivate400JSONResponseBodyLicenseKeyStatus = "expired"
+	LicensesActivate400JSONResponseBodyLicenseKeyStatusInactive LicensesActivate400JSONResponseBodyLicenseKeyStatus = "inactive"
+)
+
+// Valid indicates whether the value is a known member of the LicensesActivate400JSONResponseBodyLicenseKeyStatus enum.
+func (e LicensesActivate400JSONResponseBodyLicenseKeyStatus) Valid() bool {
+	switch e {
+	case LicensesActivate400JSONResponseBodyLicenseKeyStatusActive:
+		return true
+	case LicensesActivate400JSONResponseBodyLicenseKeyStatusDisabled:
+		return true
+	case LicensesActivate400JSONResponseBodyLicenseKeyStatusExpired:
+		return true
+	case LicensesActivate400JSONResponseBodyLicenseKeyStatusInactive:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for LicensesActivate404JSONResponseBodyLicenseKeyStatus.
+const (
+	LicensesActivate404JSONResponseBodyLicenseKeyStatusActive   LicensesActivate404JSONResponseBodyLicenseKeyStatus = "active"
+	LicensesActivate404JSONResponseBodyLicenseKeyStatusDisabled LicensesActivate404JSONResponseBodyLicenseKeyStatus = "disabled"
+	LicensesActivate404JSONResponseBodyLicenseKeyStatusExpired  LicensesActivate404JSONResponseBodyLicenseKeyStatus = "expired"
+	LicensesActivate404JSONResponseBodyLicenseKeyStatusInactive LicensesActivate404JSONResponseBodyLicenseKeyStatus = "inactive"
+)
+
+// Valid indicates whether the value is a known member of the LicensesActivate404JSONResponseBodyLicenseKeyStatus enum.
+func (e LicensesActivate404JSONResponseBodyLicenseKeyStatus) Valid() bool {
+	switch e {
+	case LicensesActivate404JSONResponseBodyLicenseKeyStatusActive:
+		return true
+	case LicensesActivate404JSONResponseBodyLicenseKeyStatusDisabled:
+		return true
+	case LicensesActivate404JSONResponseBodyLicenseKeyStatusExpired:
+		return true
+	case LicensesActivate404JSONResponseBodyLicenseKeyStatusInactive:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for LicensesActivate422JSONResponseBodyLicenseKeyStatus.
+const (
+	LicensesActivate422JSONResponseBodyLicenseKeyStatusActive   LicensesActivate422JSONResponseBodyLicenseKeyStatus = "active"
+	LicensesActivate422JSONResponseBodyLicenseKeyStatusDisabled LicensesActivate422JSONResponseBodyLicenseKeyStatus = "disabled"
+	LicensesActivate422JSONResponseBodyLicenseKeyStatusExpired  LicensesActivate422JSONResponseBodyLicenseKeyStatus = "expired"
+	LicensesActivate422JSONResponseBodyLicenseKeyStatusInactive LicensesActivate422JSONResponseBodyLicenseKeyStatus = "inactive"
+)
+
+// Valid indicates whether the value is a known member of the LicensesActivate422JSONResponseBodyLicenseKeyStatus enum.
+func (e LicensesActivate422JSONResponseBodyLicenseKeyStatus) Valid() bool {
+	switch e {
+	case LicensesActivate422JSONResponseBodyLicenseKeyStatusActive:
+		return true
+	case LicensesActivate422JSONResponseBodyLicenseKeyStatusDisabled:
+		return true
+	case LicensesActivate422JSONResponseBodyLicenseKeyStatusExpired:
+		return true
+	case LicensesActivate422JSONResponseBodyLicenseKeyStatusInactive:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for LicensesDeactivate200JSONResponseBodyLicenseKeyStatus.
+const (
+	LicensesDeactivate200JSONResponseBodyLicenseKeyStatusActive   LicensesDeactivate200JSONResponseBodyLicenseKeyStatus = "active"
+	LicensesDeactivate200JSONResponseBodyLicenseKeyStatusDisabled LicensesDeactivate200JSONResponseBodyLicenseKeyStatus = "disabled"
+	LicensesDeactivate200JSONResponseBodyLicenseKeyStatusExpired  LicensesDeactivate200JSONResponseBodyLicenseKeyStatus = "expired"
+	LicensesDeactivate200JSONResponseBodyLicenseKeyStatusInactive LicensesDeactivate200JSONResponseBodyLicenseKeyStatus = "inactive"
+)
+
+// Valid indicates whether the value is a known member of the LicensesDeactivate200JSONResponseBodyLicenseKeyStatus enum.
+func (e LicensesDeactivate200JSONResponseBodyLicenseKeyStatus) Valid() bool {
+	switch e {
+	case LicensesDeactivate200JSONResponseBodyLicenseKeyStatusActive:
+		return true
+	case LicensesDeactivate200JSONResponseBodyLicenseKeyStatusDisabled:
+		return true
+	case LicensesDeactivate200JSONResponseBodyLicenseKeyStatusExpired:
+		return true
+	case LicensesDeactivate200JSONResponseBodyLicenseKeyStatusInactive:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for LicensesDeactivate404JSONResponseBodyLicenseKeyStatus.
+const (
+	LicensesDeactivate404JSONResponseBodyLicenseKeyStatusActive   LicensesDeactivate404JSONResponseBodyLicenseKeyStatus = "active"
+	LicensesDeactivate404JSONResponseBodyLicenseKeyStatusDisabled LicensesDeactivate404JSONResponseBodyLicenseKeyStatus = "disabled"
+	LicensesDeactivate404JSONResponseBodyLicenseKeyStatusExpired  LicensesDeactivate404JSONResponseBodyLicenseKeyStatus = "expired"
+	LicensesDeactivate404JSONResponseBodyLicenseKeyStatusInactive LicensesDeactivate404JSONResponseBodyLicenseKeyStatus = "inactive"
+)
+
+// Valid indicates whether the value is a known member of the LicensesDeactivate404JSONResponseBodyLicenseKeyStatus enum.
+func (e LicensesDeactivate404JSONResponseBodyLicenseKeyStatus) Valid() bool {
+	switch e {
+	case LicensesDeactivate404JSONResponseBodyLicenseKeyStatusActive:
+		return true
+	case LicensesDeactivate404JSONResponseBodyLicenseKeyStatusDisabled:
+		return true
+	case LicensesDeactivate404JSONResponseBodyLicenseKeyStatusExpired:
+		return true
+	case LicensesDeactivate404JSONResponseBodyLicenseKeyStatusInactive:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for LicensesDeactivate422JSONResponseBodyLicenseKeyStatus.
+const (
+	LicensesDeactivate422JSONResponseBodyLicenseKeyStatusActive   LicensesDeactivate422JSONResponseBodyLicenseKeyStatus = "active"
+	LicensesDeactivate422JSONResponseBodyLicenseKeyStatusDisabled LicensesDeactivate422JSONResponseBodyLicenseKeyStatus = "disabled"
+	LicensesDeactivate422JSONResponseBodyLicenseKeyStatusExpired  LicensesDeactivate422JSONResponseBodyLicenseKeyStatus = "expired"
+	LicensesDeactivate422JSONResponseBodyLicenseKeyStatusInactive LicensesDeactivate422JSONResponseBodyLicenseKeyStatus = "inactive"
+)
+
+// Valid indicates whether the value is a known member of the LicensesDeactivate422JSONResponseBodyLicenseKeyStatus enum.
+func (e LicensesDeactivate422JSONResponseBodyLicenseKeyStatus) Valid() bool {
+	switch e {
+	case LicensesDeactivate422JSONResponseBodyLicenseKeyStatusActive:
+		return true
+	case LicensesDeactivate422JSONResponseBodyLicenseKeyStatusDisabled:
+		return true
+	case LicensesDeactivate422JSONResponseBodyLicenseKeyStatusExpired:
+		return true
+	case LicensesDeactivate422JSONResponseBodyLicenseKeyStatusInactive:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for LicensesValidate200JSONResponseBodyLicenseKeyStatus.
+const (
+	LicensesValidate200JSONResponseBodyLicenseKeyStatusActive   LicensesValidate200JSONResponseBodyLicenseKeyStatus = "active"
+	LicensesValidate200JSONResponseBodyLicenseKeyStatusDisabled LicensesValidate200JSONResponseBodyLicenseKeyStatus = "disabled"
+	LicensesValidate200JSONResponseBodyLicenseKeyStatusExpired  LicensesValidate200JSONResponseBodyLicenseKeyStatus = "expired"
+	LicensesValidate200JSONResponseBodyLicenseKeyStatusInactive LicensesValidate200JSONResponseBodyLicenseKeyStatus = "inactive"
+)
+
+// Valid indicates whether the value is a known member of the LicensesValidate200JSONResponseBodyLicenseKeyStatus enum.
+func (e LicensesValidate200JSONResponseBodyLicenseKeyStatus) Valid() bool {
+	switch e {
+	case LicensesValidate200JSONResponseBodyLicenseKeyStatusActive:
+		return true
+	case LicensesValidate200JSONResponseBodyLicenseKeyStatusDisabled:
+		return true
+	case LicensesValidate200JSONResponseBodyLicenseKeyStatusExpired:
+		return true
+	case LicensesValidate200JSONResponseBodyLicenseKeyStatusInactive:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for LicensesValidate404JSONResponseBodyLicenseKeyStatus.
+const (
+	LicensesValidate404JSONResponseBodyLicenseKeyStatusActive   LicensesValidate404JSONResponseBodyLicenseKeyStatus = "active"
+	LicensesValidate404JSONResponseBodyLicenseKeyStatusDisabled LicensesValidate404JSONResponseBodyLicenseKeyStatus = "disabled"
+	LicensesValidate404JSONResponseBodyLicenseKeyStatusExpired  LicensesValidate404JSONResponseBodyLicenseKeyStatus = "expired"
+	LicensesValidate404JSONResponseBodyLicenseKeyStatusInactive LicensesValidate404JSONResponseBodyLicenseKeyStatus = "inactive"
+)
+
+// Valid indicates whether the value is a known member of the LicensesValidate404JSONResponseBodyLicenseKeyStatus enum.
+func (e LicensesValidate404JSONResponseBodyLicenseKeyStatus) Valid() bool {
+	switch e {
+	case LicensesValidate404JSONResponseBodyLicenseKeyStatusActive:
+		return true
+	case LicensesValidate404JSONResponseBodyLicenseKeyStatusDisabled:
+		return true
+	case LicensesValidate404JSONResponseBodyLicenseKeyStatusExpired:
+		return true
+	case LicensesValidate404JSONResponseBodyLicenseKeyStatusInactive:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for LicensesValidate422JSONResponseBodyLicenseKeyStatus.
+const (
+	LicensesValidate422JSONResponseBodyLicenseKeyStatusActive   LicensesValidate422JSONResponseBodyLicenseKeyStatus = "active"
+	LicensesValidate422JSONResponseBodyLicenseKeyStatusDisabled LicensesValidate422JSONResponseBodyLicenseKeyStatus = "disabled"
+	LicensesValidate422JSONResponseBodyLicenseKeyStatusExpired  LicensesValidate422JSONResponseBodyLicenseKeyStatus = "expired"
+	LicensesValidate422JSONResponseBodyLicenseKeyStatusInactive LicensesValidate422JSONResponseBodyLicenseKeyStatus = "inactive"
+)
+
+// Valid indicates whether the value is a known member of the LicensesValidate422JSONResponseBodyLicenseKeyStatus enum.
+func (e LicensesValidate422JSONResponseBodyLicenseKeyStatus) Valid() bool {
+	switch e {
+	case LicensesValidate422JSONResponseBodyLicenseKeyStatusActive:
+		return true
+	case LicensesValidate422JSONResponseBodyLicenseKeyStatusDisabled:
+		return true
+	case LicensesValidate422JSONResponseBodyLicenseKeyStatusExpired:
+		return true
+	case LicensesValidate422JSONResponseBodyLicenseKeyStatusInactive:
 		return true
 	default:
 		return false
@@ -1286,12 +1799,44 @@ func (e ProductsPublishDraft412JSONResponseBodyErrorCode) Valid() bool {
 	}
 }
 
+// Defines values for SubscriptionsListParamsStatus.
+const (
+	SubscriptionsListParamsStatusActive     SubscriptionsListParamsStatus = "active"
+	SubscriptionsListParamsStatusCanceled   SubscriptionsListParamsStatus = "canceled"
+	SubscriptionsListParamsStatusIncomplete SubscriptionsListParamsStatus = "incomplete"
+	SubscriptionsListParamsStatusPastDue    SubscriptionsListParamsStatus = "past_due"
+	SubscriptionsListParamsStatusPaused     SubscriptionsListParamsStatus = "paused"
+	SubscriptionsListParamsStatusTrialing   SubscriptionsListParamsStatus = "trialing"
+)
+
+// Valid indicates whether the value is a known member of the SubscriptionsListParamsStatus enum.
+func (e SubscriptionsListParamsStatus) Valid() bool {
+	switch e {
+	case SubscriptionsListParamsStatusActive:
+		return true
+	case SubscriptionsListParamsStatusCanceled:
+		return true
+	case SubscriptionsListParamsStatusIncomplete:
+		return true
+	case SubscriptionsListParamsStatusPastDue:
+		return true
+	case SubscriptionsListParamsStatusPaused:
+		return true
+	case SubscriptionsListParamsStatusTrialing:
+		return true
+	default:
+		return false
+	}
+}
+
 // Checkout defines model for Checkout.
 type Checkout struct {
-	AmountDue string    `json:"amountDue"`
-	CancelUrl *string   `json:"cancelUrl,omitempty"`
-	CreatedAt time.Time `json:"createdAt"`
-	Currency  string    `json:"currency"`
+	// AffiliateCode The affiliate the sale is attributed to
+	AffiliateCode *string   `json:"affiliateCode,omitempty"`
+	AmountDue     string    `json:"amountDue"`
+	CancelUrl     *string   `json:"cancelUrl,omitempty"`
+	CreatedAt     time.Time `json:"createdAt"`
+	Currency      string    `json:"currency"`
 
 	// ExternalId The buyer's `externalId` as the customer is stored.
 	ExternalId *string `json:"externalId,omitempty"`
@@ -1317,6 +1862,9 @@ type Checkout struct {
 
 // CheckoutCreateRequest defines model for CheckoutCreateRequest.
 type CheckoutCreateRequest struct {
+	// AffiliateCode Attributes the sale to an approved affiliate of your open affiliate program: the code they share as `?aff=`. A code that names none is ignored, never refused; the answer's `affiliateCode` says what was kept.
+	AffiliateCode *string `json:"affiliateCode,omitempty"`
+
 	// Amount A decimal string; overrides the product's published price.
 	Amount    *string `json:"amount,omitempty"`
 	CancelUrl *string `json:"cancelUrl,omitempty"`
@@ -1834,6 +2382,72 @@ type IngestResult map[string]interface{}
 // InvoiceId An invoice's id. Starts with `inv_`; the rest is 22 base62 characters. A bare UUID is still accepted as input while clients move over.
 type InvoiceId = string
 
+// LicenseActivateRequest defines model for LicenseActivateRequest.
+type LicenseActivateRequest struct {
+	InstanceName string `json:"instance_name"`
+	LicenseKey   string `json:"license_key"`
+}
+
+// LicenseAnswer defines model for LicenseAnswer.
+type LicenseAnswer struct {
+	// Error Lemon Squeezy's sentence
+	Error string `json:"error"`
+
+	// ErrorCode Infi's stable code: license_key_not_found, license_instance_not_found, license_key_disabled, license_key_expired, license_activation_limit, license_key_required, license_instance_name_required, license_instance_id_required, license_keys_not_available
+	ErrorCode  *string                   `json:"error_code,omitempty"`
+	Instance   *LicenseAnswer_Instance   `json:"instance,omitempty"`
+	LicenseKey *LicenseAnswer_LicenseKey `json:"license_key,omitempty"`
+	Meta       *LicenseAnswer_Meta       `json:"meta,omitempty"`
+}
+
+// LicenseAnswer_Instance defines model for LicenseAnswer.Instance.
+type LicenseAnswer_Instance struct {
+	CreatedAt time.Time `json:"created_at"`
+	Id        string    `json:"id"`
+	Name      string    `json:"name"`
+}
+
+// LicenseAnswerLicenseKeyStatus defines model for LicenseAnswer.LicenseKey.Status.
+type LicenseAnswerLicenseKeyStatus string
+
+// LicenseAnswer_LicenseKey defines model for LicenseAnswer.LicenseKey.
+type LicenseAnswer_LicenseKey struct {
+	ActivationLimit int                           `json:"activation_limit"`
+	ActivationUsage int                           `json:"activation_usage"`
+	CreatedAt       time.Time                     `json:"created_at"`
+	ExpiresAt       time.Time                     `json:"expires_at"`
+	Id              string                        `json:"id"`
+	Key             string                        `json:"key"`
+	Status          LicenseAnswerLicenseKeyStatus `json:"status"`
+	TestMode        bool                          `json:"test_mode"`
+}
+
+// LicenseAnswer_Meta defines model for LicenseAnswer.Meta.
+type LicenseAnswer_Meta struct {
+	// CustomerEmail Only for an sk_
+	CustomerEmail *string `json:"customer_email,omitempty"`
+	CustomerId    *string `json:"customer_id,omitempty"`
+
+	// CustomerName Only for an sk_
+	CustomerName *string `json:"customer_name,omitempty"`
+	OrderId      *string `json:"order_id,omitempty"`
+	ProductId    *string `json:"product_id,omitempty"`
+	ProductName  string  `json:"product_name"`
+	StoreId      string  `json:"store_id"`
+}
+
+// LicenseDeactivateRequest defines model for LicenseDeactivateRequest.
+type LicenseDeactivateRequest struct {
+	InstanceId string `json:"instance_id"`
+	LicenseKey string `json:"license_key"`
+}
+
+// LicenseValidateRequest defines model for LicenseValidateRequest.
+type LicenseValidateRequest struct {
+	InstanceId *string `json:"instance_id,omitempty"`
+	LicenseKey string  `json:"license_key"`
+}
+
 // LinkAppearance A checkout link's own look: `accentColor` is its button. On a write, an absent field is left alone and "" clears it (inherit again).
 type LinkAppearance struct {
 	AccentColor     *string             `json:"accentColor,omitempty"`
@@ -1846,13 +2460,27 @@ type LinkAppearanceFont string
 
 // MeterUsage defines model for MeterUsage.
 type MeterUsage struct {
-	Currency    *string `json:"currency,omitempty"`
-	EventCount  int     `json:"eventCount"`
-	Meter       string  `json:"meter"`
-	MeterId     string  `json:"meterId"`
-	TotalAmount *string `json:"totalAmount,omitempty"`
-	TotalValue  string  `json:"totalValue"`
-	Unit        string  `json:"unit"`
+	Currency *string `json:"currency,omitempty"`
+
+	// DimensionKey Set when the meter's price is split by an event property.
+	DimensionKey *string `json:"dimensionKey,omitempty"`
+
+	// Dimensions The split, as the bill will show it. `listed` false is the remainder rated at the price's own rate (value "" ). `totalAmount` is their sum.
+	Dimensions  *[]MeterUsage_Dimensions `json:"dimensions,omitempty"`
+	EventCount  int                      `json:"eventCount"`
+	Meter       string                   `json:"meter"`
+	MeterId     string                   `json:"meterId"`
+	TotalAmount *string                  `json:"totalAmount,omitempty"`
+	TotalValue  string                   `json:"totalValue"`
+	Unit        string                   `json:"unit"`
+}
+
+// MeterUsage_Dimensions defines model for MeterUsage.Dimensions.
+type MeterUsage_Dimensions struct {
+	Listed      bool   `json:"listed"`
+	TotalAmount string `json:"totalAmount"`
+	TotalValue  string `json:"totalValue"`
+	Value       string `json:"value"`
 }
 
 // MiddlewareError The middleware envelope — nested under `error`, correlation id named `request_id`. Emitted by 429 rate limiting, the Idempotency-Key 409, and a transaction-wrapper 500. A client parsing only the flat Error shape will read no message at all from these.
@@ -1900,7 +2528,7 @@ type Payment struct {
 	// FailedAt When the charge first moved to `failed`. Distinct from the provider's own event clock, which later events move.
 	FailedAt *time.Time `json:"failedAt,omitempty"`
 
-	// FailureCode Why a failed charge failed, normalized. Never the provider's own message — that stops at the adapter. `superseded` is not a refusal: the buyer abandoned this charge to pay the same invoice another way. Null on a payment that did not fail, and on one that failed before the reason was recorded. Append-only vocabulary: an unrecognized value must render as a generic failure, never break the client.
+	// FailureCode Why a failed charge failed, normalized. Never the provider's own message — that stops at the adapter. `superseded` is not a refusal: the buyer abandoned this charge to pay the same invoice another way. `expired` is not a refusal either: a bank transfer nobody paid in time, or whose invoice stopped being payable. Null on a payment that did not fail, and on one that failed before the reason was recorded. Append-only vocabulary: an unrecognized value must render as a generic failure, never break the client.
 	FailureCode *PaymentFailureCode `json:"failureCode,omitempty"`
 
 	// Id A payment's id. Starts with `pay_`; the rest is 22 base62 characters. A bare UUID is still accepted as input while clients move over.
@@ -1935,7 +2563,7 @@ type Payment struct {
 	Switchable bool `json:"switchable"`
 }
 
-// PaymentFailureCode Why a failed charge failed, normalized. Never the provider's own message — that stops at the adapter. `superseded` is not a refusal: the buyer abandoned this charge to pay the same invoice another way. Null on a payment that did not fail, and on one that failed before the reason was recorded. Append-only vocabulary: an unrecognized value must render as a generic failure, never break the client.
+// PaymentFailureCode Why a failed charge failed, normalized. Never the provider's own message — that stops at the adapter. `superseded` is not a refusal: the buyer abandoned this charge to pay the same invoice another way. `expired` is not a refusal either: a bank transfer nobody paid in time, or whose invoice stopped being payable. Null on a payment that did not fail, and on one that failed before the reason was recorded. Append-only vocabulary: an unrecognized value must render as a generic failure, never break the client.
 type PaymentFailureCode string
 
 // PaymentMethod defines model for Payment.Method.
@@ -1964,9 +2592,18 @@ type PaymentLink struct {
 	Appearance LinkAppearance `json:"appearance"`
 
 	// CancelUrl Offered to the payer as "back to the merchant" while the checkout is open, and used by the embed as the `?status=error` destination when the charge expires.
-	CancelUrl *string   `json:"cancelUrl,omitempty"`
-	CreatedAt time.Time `json:"createdAt"`
-	Id        string    `json:"id"`
+	CancelUrl *string `json:"cancelUrl,omitempty"`
+
+	// ChoiceOptionIds The options the buyer picks from, the link's own (`optionId`) first. Absent on a link that sells one option.
+	ChoiceOptionIds *[]string `json:"choiceOptionIds,omitempty"`
+
+	// Choices Those options as the dashboard lists them, in order; an archived one is left out.
+	Choices   *[]PaymentLinkChoice `json:"choices,omitempty"`
+	CreatedAt time.Time            `json:"createdAt"`
+	Id        string               `json:"id"`
+
+	// Label The merchant's own name for the link. Internal: the buyer never sees it.
+	Label *string `json:"label,omitempty"`
 
 	// OptionId The price option the link sells (ADR 0062). Without a productVersionId, the link sells the option's current version at pay time, and stops selling when the option is archived.
 	OptionId *string `json:"optionId,omitempty"`
@@ -1975,8 +2612,11 @@ type PaymentLink struct {
 	ProductId ProductId `json:"productId"`
 
 	// ProductVersionId The product version this link sells, fixed when the link was created. Publishing a new version never reprices a link already issued. Null on a link that follows its option (optionId) or, without one, the default version, resolved at pay time.
-	ProductVersionId *string    `json:"productVersionId,omitempty"`
-	RevokedAt        *time.Time `json:"revokedAt,omitempty"`
+	ProductVersionId *string `json:"productVersionId,omitempty"`
+
+	// Recovery Cart recovery (preview cart_recovery; docs/state-machines/checkout.md). A buyer who typed an e-mail and left is reminded an hour later and once more before the checkout expires, the second time with `couponId`.
+	Recovery  *PaymentLinkRecovery `json:"recovery,omitempty"`
+	RevokedAt *time.Time           `json:"revokedAt,omitempty"`
 
 	// SuccessUrl Where the hosted checkout sends the payer after paying, with `?status=success&invoice=…` appended. Stamped onto the invoice the link materializes.
 	SuccessUrl *string `json:"successUrl,omitempty"`
@@ -1986,6 +2626,35 @@ type PaymentLink struct {
 
 	// Url The payer-facing address, built server-side. Present so no caller has to re-supply the tenant slug the server already stores in order to learn where to send someone.
 	Url *string `json:"url,omitempty"`
+}
+
+// PaymentLinkChoice defines model for PaymentLinkChoice.
+type PaymentLinkChoice struct {
+	BillingCycle *PaymentLinkChoiceBillingCycle `json:"billingCycle,omitempty"`
+	Currency     string                         `json:"currency"`
+
+	// ImageUrl The product's first image.
+	ImageUrl   *string `json:"imageUrl,omitempty"`
+	OptionId   string  `json:"optionId"`
+	OptionName string  `json:"optionName"`
+
+	// Price The option's current base price
+	Price        *string                       `json:"price,omitempty"`
+	PricingModel PaymentLinkChoicePricingModel `json:"pricingModel"`
+	ProductName  string                        `json:"productName"`
+}
+
+// PaymentLinkChoiceBillingCycle defines model for PaymentLinkChoice.BillingCycle.
+type PaymentLinkChoiceBillingCycle string
+
+// PaymentLinkChoicePricingModel defines model for PaymentLinkChoice.PricingModel.
+type PaymentLinkChoicePricingModel string
+
+// PaymentLinkRecovery Cart recovery (preview cart_recovery; docs/state-machines/checkout.md). A buyer who typed an e-mail and left is reminded an hour later and once more before the checkout expires, the second time with `couponId`.
+type PaymentLinkRecovery struct {
+	// CouponId The coupon the second reminder offers.
+	CouponId *string `json:"couponId,omitempty"`
+	Enabled  bool    `json:"enabled"`
 }
 
 // PaymentList defines model for PaymentList.
@@ -2100,21 +2769,84 @@ type ProductOfferValues struct {
 	Allowance    *ProductOfferAllowance          `json:"allowance,omitempty"`
 	BasePrice    *string                         `json:"basePrice,omitempty"`
 	BillingCycle *ProductOfferValuesBillingCycle `json:"billingCycle,omitempty"`
-	Currency     ProductOfferValuesCurrency      `json:"currency"`
-	Description  *string                         `json:"description,omitempty"`
-	Name         string                          `json:"name"`
-	PricingModel ProductOfferValuesPricingModel  `json:"pricingModel"`
-	Usage        *ProductOfferUsage              `json:"usage,omitempty"`
+
+	// Currency Always USD (ADR 0088); another currency answers 422 price_currency_must_be_usd.
+	Currency     ProductOfferValuesCurrency     `json:"currency"`
+	Description  *string                        `json:"description,omitempty"`
+	Name         string                         `json:"name"`
+	PricingModel ProductOfferValuesPricingModel `json:"pricingModel"`
+	Usage        *ProductOfferUsage             `json:"usage,omitempty"`
 }
 
 // ProductOfferValuesBillingCycle defines model for ProductOfferValues.BillingCycle.
 type ProductOfferValuesBillingCycle string
 
-// ProductOfferValuesCurrency defines model for ProductOfferValues.Currency.
+// ProductOfferValuesCurrency Always USD (ADR 0088); another currency answers 422 price_currency_must_be_usd.
 type ProductOfferValuesCurrency string
 
 // ProductOfferValuesPricingModel defines model for ProductOfferValues.PricingModel.
 type ProductOfferValuesPricingModel string
+
+// PublicSubscription defines model for PublicSubscription.
+type PublicSubscription struct {
+	// Amount The option's recurring price
+	Amount            *string                          `json:"amount,omitempty"`
+	BillingCycle      PublicSubscriptionBillingCycle   `json:"billingCycle"`
+	CancelAtPeriodEnd bool                             `json:"cancelAtPeriodEnd"`
+	CancelReason      *PublicSubscription_CancelReason `json:"cancelReason,omitempty"`
+
+	// CancelRequestedBy Whose cancellation at the period end this is; present while cancelAtPeriodEnd. Only the merchant's can be withdrawn.
+	CancelRequestedBy  *PublicSubscriptionCancelRequestedBy `json:"cancelRequestedBy,omitempty"`
+	CanceledAt         *time.Time                           `json:"canceledAt,omitempty"`
+	Currency           string                               `json:"currency"`
+	CurrentPeriodEnd   *time.Time                           `json:"currentPeriodEnd,omitempty"`
+	CurrentPeriodStart *time.Time                           `json:"currentPeriodStart,omitempty"`
+
+	// CustomerId `cus_` id of the payer.
+	CustomerId string  `json:"customerId"`
+	Email      *string `json:"email,omitempty"`
+
+	// ExternalId Your own id for the payer.
+	ExternalId string `json:"externalId"`
+
+	// Id `sub_` id.
+	Id              string     `json:"id"`
+	NextBillingDate *time.Time `json:"nextBillingDate,omitempty"`
+
+	// OptionId The price option billed.
+	OptionId *string `json:"optionId,omitempty"`
+
+	// ProductId `prod_` id.
+	ProductId string `json:"productId"`
+
+	// ScheduledChange A move to another price option waiting for the billing boundary.
+	ScheduledChange *PublicSubscription_ScheduledChange `json:"scheduledChange,omitempty"`
+	StartedAt       time.Time                           `json:"startedAt"`
+	Status          PublicSubscriptionStatus            `json:"status"`
+	TrialEndsAt     *time.Time                          `json:"trialEndsAt,omitempty"`
+}
+
+// PublicSubscriptionBillingCycle defines model for PublicSubscription.BillingCycle.
+type PublicSubscriptionBillingCycle string
+
+// PublicSubscription_CancelReason defines model for PublicSubscription.CancelReason.
+type PublicSubscription_CancelReason struct {
+	Code   *string `json:"code,omitempty"`
+	Note   *string `json:"note,omitempty"`
+	Source *string `json:"source,omitempty"`
+}
+
+// PublicSubscriptionCancelRequestedBy Whose cancellation at the period end this is; present while cancelAtPeriodEnd. Only the merchant's can be withdrawn.
+type PublicSubscriptionCancelRequestedBy string
+
+// PublicSubscription_ScheduledChange A move to another price option waiting for the billing boundary.
+type PublicSubscription_ScheduledChange struct {
+	EffectiveAt *time.Time `json:"effectiveAt,omitempty"`
+	OptionId    *string    `json:"optionId,omitempty"`
+}
+
+// PublicSubscriptionStatus defines model for PublicSubscription.Status.
+type PublicSubscriptionStatus string
 
 // PutDeliverableRequest defines model for PutDeliverableRequest.
 type PutDeliverableRequest struct {
@@ -2159,12 +2891,33 @@ type SiteField struct {
 	Max *int `json:"max,omitempty"`
 
 	// Options A choice's values; the first is its default.
-	Options *[]string     `json:"options,omitempty"`
-	Type    SiteFieldType `json:"type"`
+	Options *[]string `json:"options,omitempty"`
+
+	// Type image holds a key from POST /catalog/images/presign; video a YouTube or Vimeo link; datetime an RFC 3339 instant; embed a Calendly, Cal.com, Tally or Typeform link.
+	Type SiteFieldType `json:"type"`
 }
 
-// SiteFieldType defines model for SiteField.Type.
+// SiteFieldType image holds a key from POST /catalog/images/presign; video a YouTube or Vimeo link; datetime an RFC 3339 instant; embed a Calendly, Cal.com, Tally or Typeform link.
 type SiteFieldType string
+
+// SubscriptionCancelRequest defines model for SubscriptionCancelRequest.
+type SubscriptionCancelRequest struct {
+	// Reason The merchant's note.
+	Reason     *string                              `json:"reason,omitempty"`
+	ReasonCode *SubscriptionCancelRequestReasonCode `json:"reasonCode,omitempty"`
+	When       *SubscriptionCancelRequestWhen       `json:"when,omitempty"`
+}
+
+// SubscriptionCancelRequestReasonCode defines model for SubscriptionCancelRequest.ReasonCode.
+type SubscriptionCancelRequestReasonCode string
+
+// SubscriptionCancelRequestWhen defines model for SubscriptionCancelRequest.When.
+type SubscriptionCancelRequestWhen string
+
+// SubscriptionChangeOptionRequest defines model for SubscriptionChangeOptionRequest.
+type SubscriptionChangeOptionRequest struct {
+	OptionId string `json:"optionId"`
+}
 
 // UsageReport Per-meter usage totals for a customer over a window.
 type UsageReport struct {
@@ -2278,6 +3031,9 @@ type WalletMutationRequest struct {
 	// Amount Decimal string.
 	Amount string `json:"amount"`
 
+	// ExpiresAt Credit only, behind the `expiring_credits` preview (#432; 403 `expiring_credits_unavailable` without it). A future instant after which what is left of this grant is taken off the balance by the worker. Debits spend the soonest-expiring credit first.
+	ExpiresAt *time.Time `json:"expiresAt,omitempty"`
+
 	// IdempotencyKey When set, the mutation is idempotent under this key.
 	IdempotencyKey *string `json:"idempotencyKey,omitempty"`
 	Meter          string  `json:"meter"`
@@ -2384,6 +3140,155 @@ type Forbidden = ErrorResponse
 
 // IfMatchRequired The standard error body for anything a handler raises. Flat — there is no `error` wrapper — and the correlation id is `tracer_id`, not `request_id`.
 type IfMatchRequired = ErrorResponse
+
+// LicenseActivated defines model for LicenseActivated.
+type LicenseActivated struct {
+	Activated bool `json:"activated"`
+
+	// Error Lemon Squeezy's sentence
+	Error string `json:"error"`
+
+	// ErrorCode Infi's stable code: license_key_not_found, license_instance_not_found, license_key_disabled, license_key_expired, license_activation_limit, license_key_required, license_instance_name_required, license_instance_id_required, license_keys_not_available
+	ErrorCode  *string                      `json:"error_code,omitempty"`
+	Instance   *LicenseActivated_Instance   `json:"instance,omitempty"`
+	LicenseKey *LicenseActivated_LicenseKey `json:"license_key,omitempty"`
+	Meta       *LicenseActivated_Meta       `json:"meta,omitempty"`
+}
+
+// LicenseActivated_Instance defines model for LicenseActivated.Instance.
+type LicenseActivated_Instance struct {
+	CreatedAt time.Time `json:"created_at"`
+	Id        string    `json:"id"`
+	Name      string    `json:"name"`
+}
+
+// LicenseActivatedLicenseKeyStatus defines model for LicenseActivated.LicenseKey.Status.
+type LicenseActivatedLicenseKeyStatus string
+
+// LicenseActivated_LicenseKey defines model for LicenseActivated.LicenseKey.
+type LicenseActivated_LicenseKey struct {
+	ActivationLimit int                              `json:"activation_limit"`
+	ActivationUsage int                              `json:"activation_usage"`
+	CreatedAt       time.Time                        `json:"created_at"`
+	ExpiresAt       time.Time                        `json:"expires_at"`
+	Id              string                           `json:"id"`
+	Key             string                           `json:"key"`
+	Status          LicenseActivatedLicenseKeyStatus `json:"status"`
+	TestMode        bool                             `json:"test_mode"`
+}
+
+// LicenseActivated_Meta defines model for LicenseActivated.Meta.
+type LicenseActivated_Meta struct {
+	// CustomerEmail Only for an sk_
+	CustomerEmail *string `json:"customer_email,omitempty"`
+	CustomerId    *string `json:"customer_id,omitempty"`
+
+	// CustomerName Only for an sk_
+	CustomerName *string `json:"customer_name,omitempty"`
+	OrderId      *string `json:"order_id,omitempty"`
+	ProductId    *string `json:"product_id,omitempty"`
+	ProductName  string  `json:"product_name"`
+	StoreId      string  `json:"store_id"`
+}
+
+// LicenseDeactivated defines model for LicenseDeactivated.
+type LicenseDeactivated struct {
+	Deactivated bool `json:"deactivated"`
+
+	// Error Lemon Squeezy's sentence
+	Error string `json:"error"`
+
+	// ErrorCode Infi's stable code: license_key_not_found, license_instance_not_found, license_key_disabled, license_key_expired, license_activation_limit, license_key_required, license_instance_name_required, license_instance_id_required, license_keys_not_available
+	ErrorCode  *string                        `json:"error_code,omitempty"`
+	Instance   *LicenseDeactivated_Instance   `json:"instance,omitempty"`
+	LicenseKey *LicenseDeactivated_LicenseKey `json:"license_key,omitempty"`
+	Meta       *LicenseDeactivated_Meta       `json:"meta,omitempty"`
+}
+
+// LicenseDeactivated_Instance defines model for LicenseDeactivated.Instance.
+type LicenseDeactivated_Instance struct {
+	CreatedAt time.Time `json:"created_at"`
+	Id        string    `json:"id"`
+	Name      string    `json:"name"`
+}
+
+// LicenseDeactivatedLicenseKeyStatus defines model for LicenseDeactivated.LicenseKey.Status.
+type LicenseDeactivatedLicenseKeyStatus string
+
+// LicenseDeactivated_LicenseKey defines model for LicenseDeactivated.LicenseKey.
+type LicenseDeactivated_LicenseKey struct {
+	ActivationLimit int                                `json:"activation_limit"`
+	ActivationUsage int                                `json:"activation_usage"`
+	CreatedAt       time.Time                          `json:"created_at"`
+	ExpiresAt       time.Time                          `json:"expires_at"`
+	Id              string                             `json:"id"`
+	Key             string                             `json:"key"`
+	Status          LicenseDeactivatedLicenseKeyStatus `json:"status"`
+	TestMode        bool                               `json:"test_mode"`
+}
+
+// LicenseDeactivated_Meta defines model for LicenseDeactivated.Meta.
+type LicenseDeactivated_Meta struct {
+	// CustomerEmail Only for an sk_
+	CustomerEmail *string `json:"customer_email,omitempty"`
+	CustomerId    *string `json:"customer_id,omitempty"`
+
+	// CustomerName Only for an sk_
+	CustomerName *string `json:"customer_name,omitempty"`
+	OrderId      *string `json:"order_id,omitempty"`
+	ProductId    *string `json:"product_id,omitempty"`
+	ProductName  string  `json:"product_name"`
+	StoreId      string  `json:"store_id"`
+}
+
+// LicenseValidated defines model for LicenseValidated.
+type LicenseValidated struct {
+	// Error Lemon Squeezy's sentence
+	Error string `json:"error"`
+
+	// ErrorCode Infi's stable code: license_key_not_found, license_instance_not_found, license_key_disabled, license_key_expired, license_activation_limit, license_key_required, license_instance_name_required, license_instance_id_required, license_keys_not_available
+	ErrorCode  *string                      `json:"error_code,omitempty"`
+	Instance   *LicenseValidated_Instance   `json:"instance,omitempty"`
+	LicenseKey *LicenseValidated_LicenseKey `json:"license_key,omitempty"`
+	Meta       *LicenseValidated_Meta       `json:"meta,omitempty"`
+	Valid      bool                         `json:"valid"`
+}
+
+// LicenseValidated_Instance defines model for LicenseValidated.Instance.
+type LicenseValidated_Instance struct {
+	CreatedAt time.Time `json:"created_at"`
+	Id        string    `json:"id"`
+	Name      string    `json:"name"`
+}
+
+// LicenseValidatedLicenseKeyStatus defines model for LicenseValidated.LicenseKey.Status.
+type LicenseValidatedLicenseKeyStatus string
+
+// LicenseValidated_LicenseKey defines model for LicenseValidated.LicenseKey.
+type LicenseValidated_LicenseKey struct {
+	ActivationLimit int                              `json:"activation_limit"`
+	ActivationUsage int                              `json:"activation_usage"`
+	CreatedAt       time.Time                        `json:"created_at"`
+	ExpiresAt       time.Time                        `json:"expires_at"`
+	Id              string                           `json:"id"`
+	Key             string                           `json:"key"`
+	Status          LicenseValidatedLicenseKeyStatus `json:"status"`
+	TestMode        bool                             `json:"test_mode"`
+}
+
+// LicenseValidated_Meta defines model for LicenseValidated.Meta.
+type LicenseValidated_Meta struct {
+	// CustomerEmail Only for an sk_
+	CustomerEmail *string `json:"customer_email,omitempty"`
+	CustomerId    *string `json:"customer_id,omitempty"`
+
+	// CustomerName Only for an sk_
+	CustomerName *string `json:"customer_name,omitempty"`
+	OrderId      *string `json:"order_id,omitempty"`
+	ProductId    *string `json:"product_id,omitempty"`
+	ProductName  string  `json:"product_name"`
+	StoreId      string  `json:"store_id"`
+}
 
 // NotFound 404 body — Error plus the `resource` the lookup was for.
 type NotFound = NotFoundError
@@ -2627,6 +3532,366 @@ type CustomersCreditWalletParams struct {
 	IdempotencyKey *IdempotencyKey `json:"Idempotency-Key,omitempty"`
 }
 
+// LicensesActivate200JSONResponseBody_Instance defines parameters for LicensesActivate.
+type LicensesActivate200JSONResponseBody_Instance struct {
+	CreatedAt time.Time `json:"created_at"`
+	Id        string    `json:"id"`
+	Name      string    `json:"name"`
+}
+
+// LicensesActivate200JSONResponseBodyLicenseKeyStatus defines parameters for LicensesActivate.
+type LicensesActivate200JSONResponseBodyLicenseKeyStatus string
+
+// LicensesActivate200JSONResponseBody_LicenseKey defines parameters for LicensesActivate.
+type LicensesActivate200JSONResponseBody_LicenseKey struct {
+	ActivationLimit int                                                 `json:"activation_limit"`
+	ActivationUsage int                                                 `json:"activation_usage"`
+	CreatedAt       time.Time                                           `json:"created_at"`
+	ExpiresAt       time.Time                                           `json:"expires_at"`
+	Id              string                                              `json:"id"`
+	Key             string                                              `json:"key"`
+	Status          LicensesActivate200JSONResponseBodyLicenseKeyStatus `json:"status"`
+	TestMode        bool                                                `json:"test_mode"`
+}
+
+// LicensesActivate200JSONResponseBody_Meta defines parameters for LicensesActivate.
+type LicensesActivate200JSONResponseBody_Meta struct {
+	// CustomerEmail Only for an sk_
+	CustomerEmail *string `json:"customer_email,omitempty"`
+	CustomerId    *string `json:"customer_id,omitempty"`
+
+	// CustomerName Only for an sk_
+	CustomerName *string `json:"customer_name,omitempty"`
+	OrderId      *string `json:"order_id,omitempty"`
+	ProductId    *string `json:"product_id,omitempty"`
+	ProductName  string  `json:"product_name"`
+	StoreId      string  `json:"store_id"`
+}
+
+// LicensesActivate400JSONResponseBody_Instance defines parameters for LicensesActivate.
+type LicensesActivate400JSONResponseBody_Instance struct {
+	CreatedAt time.Time `json:"created_at"`
+	Id        string    `json:"id"`
+	Name      string    `json:"name"`
+}
+
+// LicensesActivate400JSONResponseBodyLicenseKeyStatus defines parameters for LicensesActivate.
+type LicensesActivate400JSONResponseBodyLicenseKeyStatus string
+
+// LicensesActivate400JSONResponseBody_LicenseKey defines parameters for LicensesActivate.
+type LicensesActivate400JSONResponseBody_LicenseKey struct {
+	ActivationLimit int                                                 `json:"activation_limit"`
+	ActivationUsage int                                                 `json:"activation_usage"`
+	CreatedAt       time.Time                                           `json:"created_at"`
+	ExpiresAt       time.Time                                           `json:"expires_at"`
+	Id              string                                              `json:"id"`
+	Key             string                                              `json:"key"`
+	Status          LicensesActivate400JSONResponseBodyLicenseKeyStatus `json:"status"`
+	TestMode        bool                                                `json:"test_mode"`
+}
+
+// LicensesActivate400JSONResponseBody_Meta defines parameters for LicensesActivate.
+type LicensesActivate400JSONResponseBody_Meta struct {
+	// CustomerEmail Only for an sk_
+	CustomerEmail *string `json:"customer_email,omitempty"`
+	CustomerId    *string `json:"customer_id,omitempty"`
+
+	// CustomerName Only for an sk_
+	CustomerName *string `json:"customer_name,omitempty"`
+	OrderId      *string `json:"order_id,omitempty"`
+	ProductId    *string `json:"product_id,omitempty"`
+	ProductName  string  `json:"product_name"`
+	StoreId      string  `json:"store_id"`
+}
+
+// LicensesActivate404JSONResponseBody_Instance defines parameters for LicensesActivate.
+type LicensesActivate404JSONResponseBody_Instance struct {
+	CreatedAt time.Time `json:"created_at"`
+	Id        string    `json:"id"`
+	Name      string    `json:"name"`
+}
+
+// LicensesActivate404JSONResponseBodyLicenseKeyStatus defines parameters for LicensesActivate.
+type LicensesActivate404JSONResponseBodyLicenseKeyStatus string
+
+// LicensesActivate404JSONResponseBody_LicenseKey defines parameters for LicensesActivate.
+type LicensesActivate404JSONResponseBody_LicenseKey struct {
+	ActivationLimit int                                                 `json:"activation_limit"`
+	ActivationUsage int                                                 `json:"activation_usage"`
+	CreatedAt       time.Time                                           `json:"created_at"`
+	ExpiresAt       time.Time                                           `json:"expires_at"`
+	Id              string                                              `json:"id"`
+	Key             string                                              `json:"key"`
+	Status          LicensesActivate404JSONResponseBodyLicenseKeyStatus `json:"status"`
+	TestMode        bool                                                `json:"test_mode"`
+}
+
+// LicensesActivate404JSONResponseBody_Meta defines parameters for LicensesActivate.
+type LicensesActivate404JSONResponseBody_Meta struct {
+	// CustomerEmail Only for an sk_
+	CustomerEmail *string `json:"customer_email,omitempty"`
+	CustomerId    *string `json:"customer_id,omitempty"`
+
+	// CustomerName Only for an sk_
+	CustomerName *string `json:"customer_name,omitempty"`
+	OrderId      *string `json:"order_id,omitempty"`
+	ProductId    *string `json:"product_id,omitempty"`
+	ProductName  string  `json:"product_name"`
+	StoreId      string  `json:"store_id"`
+}
+
+// LicensesActivate422JSONResponseBody_Instance defines parameters for LicensesActivate.
+type LicensesActivate422JSONResponseBody_Instance struct {
+	CreatedAt time.Time `json:"created_at"`
+	Id        string    `json:"id"`
+	Name      string    `json:"name"`
+}
+
+// LicensesActivate422JSONResponseBodyLicenseKeyStatus defines parameters for LicensesActivate.
+type LicensesActivate422JSONResponseBodyLicenseKeyStatus string
+
+// LicensesActivate422JSONResponseBody_LicenseKey defines parameters for LicensesActivate.
+type LicensesActivate422JSONResponseBody_LicenseKey struct {
+	ActivationLimit int                                                 `json:"activation_limit"`
+	ActivationUsage int                                                 `json:"activation_usage"`
+	CreatedAt       time.Time                                           `json:"created_at"`
+	ExpiresAt       time.Time                                           `json:"expires_at"`
+	Id              string                                              `json:"id"`
+	Key             string                                              `json:"key"`
+	Status          LicensesActivate422JSONResponseBodyLicenseKeyStatus `json:"status"`
+	TestMode        bool                                                `json:"test_mode"`
+}
+
+// LicensesActivate422JSONResponseBody_Meta defines parameters for LicensesActivate.
+type LicensesActivate422JSONResponseBody_Meta struct {
+	// CustomerEmail Only for an sk_
+	CustomerEmail *string `json:"customer_email,omitempty"`
+	CustomerId    *string `json:"customer_id,omitempty"`
+
+	// CustomerName Only for an sk_
+	CustomerName *string `json:"customer_name,omitempty"`
+	OrderId      *string `json:"order_id,omitempty"`
+	ProductId    *string `json:"product_id,omitempty"`
+	ProductName  string  `json:"product_name"`
+	StoreId      string  `json:"store_id"`
+}
+
+// LicensesDeactivate200JSONResponseBody_Instance defines parameters for LicensesDeactivate.
+type LicensesDeactivate200JSONResponseBody_Instance struct {
+	CreatedAt time.Time `json:"created_at"`
+	Id        string    `json:"id"`
+	Name      string    `json:"name"`
+}
+
+// LicensesDeactivate200JSONResponseBodyLicenseKeyStatus defines parameters for LicensesDeactivate.
+type LicensesDeactivate200JSONResponseBodyLicenseKeyStatus string
+
+// LicensesDeactivate200JSONResponseBody_LicenseKey defines parameters for LicensesDeactivate.
+type LicensesDeactivate200JSONResponseBody_LicenseKey struct {
+	ActivationLimit int                                                   `json:"activation_limit"`
+	ActivationUsage int                                                   `json:"activation_usage"`
+	CreatedAt       time.Time                                             `json:"created_at"`
+	ExpiresAt       time.Time                                             `json:"expires_at"`
+	Id              string                                                `json:"id"`
+	Key             string                                                `json:"key"`
+	Status          LicensesDeactivate200JSONResponseBodyLicenseKeyStatus `json:"status"`
+	TestMode        bool                                                  `json:"test_mode"`
+}
+
+// LicensesDeactivate200JSONResponseBody_Meta defines parameters for LicensesDeactivate.
+type LicensesDeactivate200JSONResponseBody_Meta struct {
+	// CustomerEmail Only for an sk_
+	CustomerEmail *string `json:"customer_email,omitempty"`
+	CustomerId    *string `json:"customer_id,omitempty"`
+
+	// CustomerName Only for an sk_
+	CustomerName *string `json:"customer_name,omitempty"`
+	OrderId      *string `json:"order_id,omitempty"`
+	ProductId    *string `json:"product_id,omitempty"`
+	ProductName  string  `json:"product_name"`
+	StoreId      string  `json:"store_id"`
+}
+
+// LicensesDeactivate404JSONResponseBody_Instance defines parameters for LicensesDeactivate.
+type LicensesDeactivate404JSONResponseBody_Instance struct {
+	CreatedAt time.Time `json:"created_at"`
+	Id        string    `json:"id"`
+	Name      string    `json:"name"`
+}
+
+// LicensesDeactivate404JSONResponseBodyLicenseKeyStatus defines parameters for LicensesDeactivate.
+type LicensesDeactivate404JSONResponseBodyLicenseKeyStatus string
+
+// LicensesDeactivate404JSONResponseBody_LicenseKey defines parameters for LicensesDeactivate.
+type LicensesDeactivate404JSONResponseBody_LicenseKey struct {
+	ActivationLimit int                                                   `json:"activation_limit"`
+	ActivationUsage int                                                   `json:"activation_usage"`
+	CreatedAt       time.Time                                             `json:"created_at"`
+	ExpiresAt       time.Time                                             `json:"expires_at"`
+	Id              string                                                `json:"id"`
+	Key             string                                                `json:"key"`
+	Status          LicensesDeactivate404JSONResponseBodyLicenseKeyStatus `json:"status"`
+	TestMode        bool                                                  `json:"test_mode"`
+}
+
+// LicensesDeactivate404JSONResponseBody_Meta defines parameters for LicensesDeactivate.
+type LicensesDeactivate404JSONResponseBody_Meta struct {
+	// CustomerEmail Only for an sk_
+	CustomerEmail *string `json:"customer_email,omitempty"`
+	CustomerId    *string `json:"customer_id,omitempty"`
+
+	// CustomerName Only for an sk_
+	CustomerName *string `json:"customer_name,omitempty"`
+	OrderId      *string `json:"order_id,omitempty"`
+	ProductId    *string `json:"product_id,omitempty"`
+	ProductName  string  `json:"product_name"`
+	StoreId      string  `json:"store_id"`
+}
+
+// LicensesDeactivate422JSONResponseBody_Instance defines parameters for LicensesDeactivate.
+type LicensesDeactivate422JSONResponseBody_Instance struct {
+	CreatedAt time.Time `json:"created_at"`
+	Id        string    `json:"id"`
+	Name      string    `json:"name"`
+}
+
+// LicensesDeactivate422JSONResponseBodyLicenseKeyStatus defines parameters for LicensesDeactivate.
+type LicensesDeactivate422JSONResponseBodyLicenseKeyStatus string
+
+// LicensesDeactivate422JSONResponseBody_LicenseKey defines parameters for LicensesDeactivate.
+type LicensesDeactivate422JSONResponseBody_LicenseKey struct {
+	ActivationLimit int                                                   `json:"activation_limit"`
+	ActivationUsage int                                                   `json:"activation_usage"`
+	CreatedAt       time.Time                                             `json:"created_at"`
+	ExpiresAt       time.Time                                             `json:"expires_at"`
+	Id              string                                                `json:"id"`
+	Key             string                                                `json:"key"`
+	Status          LicensesDeactivate422JSONResponseBodyLicenseKeyStatus `json:"status"`
+	TestMode        bool                                                  `json:"test_mode"`
+}
+
+// LicensesDeactivate422JSONResponseBody_Meta defines parameters for LicensesDeactivate.
+type LicensesDeactivate422JSONResponseBody_Meta struct {
+	// CustomerEmail Only for an sk_
+	CustomerEmail *string `json:"customer_email,omitempty"`
+	CustomerId    *string `json:"customer_id,omitempty"`
+
+	// CustomerName Only for an sk_
+	CustomerName *string `json:"customer_name,omitempty"`
+	OrderId      *string `json:"order_id,omitempty"`
+	ProductId    *string `json:"product_id,omitempty"`
+	ProductName  string  `json:"product_name"`
+	StoreId      string  `json:"store_id"`
+}
+
+// LicensesValidate200JSONResponseBody_Instance defines parameters for LicensesValidate.
+type LicensesValidate200JSONResponseBody_Instance struct {
+	CreatedAt time.Time `json:"created_at"`
+	Id        string    `json:"id"`
+	Name      string    `json:"name"`
+}
+
+// LicensesValidate200JSONResponseBodyLicenseKeyStatus defines parameters for LicensesValidate.
+type LicensesValidate200JSONResponseBodyLicenseKeyStatus string
+
+// LicensesValidate200JSONResponseBody_LicenseKey defines parameters for LicensesValidate.
+type LicensesValidate200JSONResponseBody_LicenseKey struct {
+	ActivationLimit int                                                 `json:"activation_limit"`
+	ActivationUsage int                                                 `json:"activation_usage"`
+	CreatedAt       time.Time                                           `json:"created_at"`
+	ExpiresAt       time.Time                                           `json:"expires_at"`
+	Id              string                                              `json:"id"`
+	Key             string                                              `json:"key"`
+	Status          LicensesValidate200JSONResponseBodyLicenseKeyStatus `json:"status"`
+	TestMode        bool                                                `json:"test_mode"`
+}
+
+// LicensesValidate200JSONResponseBody_Meta defines parameters for LicensesValidate.
+type LicensesValidate200JSONResponseBody_Meta struct {
+	// CustomerEmail Only for an sk_
+	CustomerEmail *string `json:"customer_email,omitempty"`
+	CustomerId    *string `json:"customer_id,omitempty"`
+
+	// CustomerName Only for an sk_
+	CustomerName *string `json:"customer_name,omitempty"`
+	OrderId      *string `json:"order_id,omitempty"`
+	ProductId    *string `json:"product_id,omitempty"`
+	ProductName  string  `json:"product_name"`
+	StoreId      string  `json:"store_id"`
+}
+
+// LicensesValidate404JSONResponseBody_Instance defines parameters for LicensesValidate.
+type LicensesValidate404JSONResponseBody_Instance struct {
+	CreatedAt time.Time `json:"created_at"`
+	Id        string    `json:"id"`
+	Name      string    `json:"name"`
+}
+
+// LicensesValidate404JSONResponseBodyLicenseKeyStatus defines parameters for LicensesValidate.
+type LicensesValidate404JSONResponseBodyLicenseKeyStatus string
+
+// LicensesValidate404JSONResponseBody_LicenseKey defines parameters for LicensesValidate.
+type LicensesValidate404JSONResponseBody_LicenseKey struct {
+	ActivationLimit int                                                 `json:"activation_limit"`
+	ActivationUsage int                                                 `json:"activation_usage"`
+	CreatedAt       time.Time                                           `json:"created_at"`
+	ExpiresAt       time.Time                                           `json:"expires_at"`
+	Id              string                                              `json:"id"`
+	Key             string                                              `json:"key"`
+	Status          LicensesValidate404JSONResponseBodyLicenseKeyStatus `json:"status"`
+	TestMode        bool                                                `json:"test_mode"`
+}
+
+// LicensesValidate404JSONResponseBody_Meta defines parameters for LicensesValidate.
+type LicensesValidate404JSONResponseBody_Meta struct {
+	// CustomerEmail Only for an sk_
+	CustomerEmail *string `json:"customer_email,omitempty"`
+	CustomerId    *string `json:"customer_id,omitempty"`
+
+	// CustomerName Only for an sk_
+	CustomerName *string `json:"customer_name,omitempty"`
+	OrderId      *string `json:"order_id,omitempty"`
+	ProductId    *string `json:"product_id,omitempty"`
+	ProductName  string  `json:"product_name"`
+	StoreId      string  `json:"store_id"`
+}
+
+// LicensesValidate422JSONResponseBody_Instance defines parameters for LicensesValidate.
+type LicensesValidate422JSONResponseBody_Instance struct {
+	CreatedAt time.Time `json:"created_at"`
+	Id        string    `json:"id"`
+	Name      string    `json:"name"`
+}
+
+// LicensesValidate422JSONResponseBodyLicenseKeyStatus defines parameters for LicensesValidate.
+type LicensesValidate422JSONResponseBodyLicenseKeyStatus string
+
+// LicensesValidate422JSONResponseBody_LicenseKey defines parameters for LicensesValidate.
+type LicensesValidate422JSONResponseBody_LicenseKey struct {
+	ActivationLimit int                                                 `json:"activation_limit"`
+	ActivationUsage int                                                 `json:"activation_usage"`
+	CreatedAt       time.Time                                           `json:"created_at"`
+	ExpiresAt       time.Time                                           `json:"expires_at"`
+	Id              string                                              `json:"id"`
+	Key             string                                              `json:"key"`
+	Status          LicensesValidate422JSONResponseBodyLicenseKeyStatus `json:"status"`
+	TestMode        bool                                                `json:"test_mode"`
+}
+
+// LicensesValidate422JSONResponseBody_Meta defines parameters for LicensesValidate.
+type LicensesValidate422JSONResponseBody_Meta struct {
+	// CustomerEmail Only for an sk_
+	CustomerEmail *string `json:"customer_email,omitempty"`
+	CustomerId    *string `json:"customer_id,omitempty"`
+
+	// CustomerName Only for an sk_
+	CustomerName *string `json:"customer_name,omitempty"`
+	OrderId      *string `json:"order_id,omitempty"`
+	ProductId    *string `json:"product_id,omitempty"`
+	ProductName  string  `json:"product_name"`
+	StoreId      string  `json:"store_id"`
+}
+
 // LinksGetDraftParams defines parameters for LinksGetDraft.
 type LinksGetDraftParams struct {
 	// Hash The `draftHash` you hold. A different current hash answers 412.
@@ -2766,6 +4031,47 @@ type ProductsCreateDeliverableUploadParams struct {
 	IdempotencyKey *IdempotencyKey `json:"Idempotency-Key,omitempty"`
 }
 
+// SubscriptionsListParams defines parameters for SubscriptionsList.
+type SubscriptionsListParams struct {
+	Status *SubscriptionsListParamsStatus `form:"status,omitempty" json:"status,omitempty"`
+
+	// CustomerId Only this customer's (`cus_` id).
+	CustomerId *string `form:"customerId,omitempty" json:"customerId,omitempty"`
+
+	// Limit Page size, 1-100.
+	Limit *FacadeLimit `form:"limit,omitempty" json:"limit,omitempty"`
+
+	// Cursor Opaque cursor from the previous page's `nextCursor`.
+	Cursor *FacadeCursor `form:"cursor,omitempty" json:"cursor,omitempty"`
+}
+
+// SubscriptionsListParamsStatus defines parameters for SubscriptionsList.
+type SubscriptionsListParamsStatus string
+
+// SubscriptionsList200JSONResponseBody defines parameters for SubscriptionsList.
+type SubscriptionsList200JSONResponseBody struct {
+	Data       []PublicSubscription `json:"data"`
+	NextCursor *string              `json:"nextCursor,omitempty"`
+}
+
+// SubscriptionsCancelParams defines parameters for SubscriptionsCancel.
+type SubscriptionsCancelParams struct {
+	// IdempotencyKey Client-supplied key for safe retries. The first response for a key is stored and replayed verbatim on any retry with the same key.
+	IdempotencyKey *IdempotencyKey `json:"Idempotency-Key,omitempty"`
+}
+
+// SubscriptionsChangeOptionParams defines parameters for SubscriptionsChangeOption.
+type SubscriptionsChangeOptionParams struct {
+	// IdempotencyKey Client-supplied key for safe retries. The first response for a key is stored and replayed verbatim on any retry with the same key.
+	IdempotencyKey *IdempotencyKey `json:"Idempotency-Key,omitempty"`
+}
+
+// SubscriptionsUncancelParams defines parameters for SubscriptionsUncancel.
+type SubscriptionsUncancelParams struct {
+	// IdempotencyKey Client-supplied key for safe retries. The first response for a key is stored and replayed verbatim on any retry with the same key.
+	IdempotencyKey *IdempotencyKey `json:"Idempotency-Key,omitempty"`
+}
+
 // UsageGetParams defines parameters for UsageGet.
 type UsageGetParams struct {
 	// EnrollmentId The customer's enrollment id (`enrollmentId` of `customers_create`, a uuid). It is not the `cus_` id of `/v1/customers`.
@@ -2807,6 +4113,24 @@ type CustomersCreateJSONRequestBody CustomersCreateJSONBody
 // CustomersCreditWalletJSONRequestBody defines body for CustomersCreditWallet for application/json ContentType.
 type CustomersCreditWalletJSONRequestBody = WalletMutationRequest
 
+// LicensesActivateJSONRequestBody defines body for LicensesActivate for application/json ContentType.
+type LicensesActivateJSONRequestBody = LicenseActivateRequest
+
+// LicensesActivateFormdataRequestBody defines body for LicensesActivate for application/x-www-form-urlencoded ContentType.
+type LicensesActivateFormdataRequestBody = LicenseActivateRequest
+
+// LicensesDeactivateJSONRequestBody defines body for LicensesDeactivate for application/json ContentType.
+type LicensesDeactivateJSONRequestBody = LicenseDeactivateRequest
+
+// LicensesDeactivateFormdataRequestBody defines body for LicensesDeactivate for application/x-www-form-urlencoded ContentType.
+type LicensesDeactivateFormdataRequestBody = LicenseDeactivateRequest
+
+// LicensesValidateJSONRequestBody defines body for LicensesValidate for application/json ContentType.
+type LicensesValidateJSONRequestBody = LicenseValidateRequest
+
+// LicensesValidateFormdataRequestBody defines body for LicensesValidate for application/x-www-form-urlencoded ContentType.
+type LicensesValidateFormdataRequestBody = LicenseValidateRequest
+
 // LinksSaveDraftJSONRequestBody defines body for LinksSaveDraft for application/json ContentType.
 type LinksSaveDraftJSONRequestBody = SaveLinkDraftRequest
 
@@ -2818,6 +4142,12 @@ type ProductsSetDeliverableJSONRequestBody = PutDeliverableRequest
 
 // ProductsCreateDeliverableUploadJSONRequestBody defines body for ProductsCreateDeliverableUpload for application/json ContentType.
 type ProductsCreateDeliverableUploadJSONRequestBody = PresignDeliverableRequest
+
+// SubscriptionsCancelJSONRequestBody defines body for SubscriptionsCancel for application/json ContentType.
+type SubscriptionsCancelJSONRequestBody = SubscriptionCancelRequest
+
+// SubscriptionsChangeOptionJSONRequestBody defines body for SubscriptionsChangeOption for application/json ContentType.
+type SubscriptionsChangeOptionJSONRequestBody = SubscriptionChangeOptionRequest
 
 // UsageRecordJSONRequestBody defines body for UsageRecord for application/json ContentType.
 type UsageRecordJSONRequestBody = FacadeUsageEvent
