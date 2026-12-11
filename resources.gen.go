@@ -6,6 +6,8 @@ import "context"
 
 // Resources gathers one service per contract tag (client.<Tag>.<Action>).
 type Resources struct {
+	Affiliates       *AffiliatesService
+	Catalog          *CatalogService
 	Checkouts        *CheckoutsService
 	Config           *ConfigService
 	CustomerSessions *CustomerSessionsService
@@ -13,7 +15,9 @@ type Resources struct {
 	Licenses         *LicensesService
 	Links            *LinksService
 	Payments         *PaymentsService
+	Payouts          *PayoutsService
 	Products         *ProductsService
+	Receiving        *ReceivingService
 	Subscriptions    *SubscriptionsService
 	Usage            *UsageService
 	Webhooks         *WebhooksService
@@ -21,6 +25,8 @@ type Resources struct {
 
 func newResources(c *Client) Resources {
 	return Resources{
+		Affiliates:       &AffiliatesService{c: c},
+		Catalog:          &CatalogService{c: c},
 		Checkouts:        &CheckoutsService{c: c},
 		Config:           &ConfigService{c: c},
 		CustomerSessions: &CustomerSessionsService{c: c},
@@ -28,12 +34,20 @@ func newResources(c *Client) Resources {
 		Licenses:         &LicensesService{c: c},
 		Links:            &LinksService{c: c},
 		Payments:         &PaymentsService{c: c},
+		Payouts:          &PayoutsService{c: c},
 		Products:         &ProductsService{c: c},
+		Receiving:        &ReceivingService{c: c},
 		Subscriptions:    &SubscriptionsService{c: c},
 		Usage:            &UsageService{c: c},
 		Webhooks:         &WebhooksService{c: c},
 	}
 }
+
+// AffiliatesService groups the operations of the tag.
+type AffiliatesService struct{ c *Client }
+
+// CatalogService groups the operations of the tag.
+type CatalogService struct{ c *Client }
 
 // CheckoutsService groups the operations of the tag.
 type CheckoutsService struct{ c *Client }
@@ -56,8 +70,14 @@ type LinksService struct{ c *Client }
 // PaymentsService groups the operations of the tag.
 type PaymentsService struct{ c *Client }
 
+// PayoutsService groups the operations of the tag.
+type PayoutsService struct{ c *Client }
+
 // ProductsService groups the operations of the tag.
 type ProductsService struct{ c *Client }
+
+// ReceivingService groups the operations of the tag.
+type ReceivingService struct{ c *Client }
 
 // SubscriptionsService groups the operations of the tag.
 type SubscriptionsService struct{ c *Client }
@@ -67,6 +87,183 @@ type UsageService struct{ c *Client }
 
 // WebhooksService groups the operations of the tag.
 type WebhooksService struct{ c *Client }
+
+// GET /v1/affiliate-programs (scope billing:read): List the programs this business promotes
+func (s *AffiliatesService) ListPrograms(ctx context.Context, opts ...CallOption) (*AffiliatesListPrograms200JSONResponseBody, error) {
+	req := request{method: "GET", path: "/v1/affiliate-programs"}
+	var out AffiliatesListPrograms200JSONResponseBody
+	if err := s.c.do(ctx, req, opts, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// GET /v1/affiliate-programs/commissions (scope billing:read): List commissions earned as an affiliate
+func (s *AffiliatesService) ListEarnedCommissions(ctx context.Context, opts ...CallOption) (*AffiliatesListEarnedCommissions200JSONResponseBody, error) {
+	req := request{method: "GET", path: "/v1/affiliate-programs/commissions"}
+	var out AffiliatesListEarnedCommissions200JSONResponseBody
+	if err := s.c.do(ctx, req, opts, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// AffiliatesApplyPath holds the path parameters of affiliates_apply.
+type AffiliatesApplyPath struct {
+	Slug string `path:"slug"`
+}
+
+// AffiliatesApplyInput gathers the parameters of affiliates_apply.
+type AffiliatesApplyInput struct {
+	Path AffiliatesApplyPath
+}
+
+// POST /v1/affiliate-programs/{slug}/apply (scope billing:write): Apply to another business's affiliate program
+func (s *AffiliatesService) Apply(ctx context.Context, in AffiliatesApplyInput, opts ...CallOption) (*AffiliateMembership, error) {
+	req := request{method: "POST", path: "/v1/affiliate-programs/{slug}/apply", pathParams: in.Path}
+	var out AffiliateMembership
+	if err := s.c.do(ctx, req, opts, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// AffiliatesListQuery holds the query parameters of affiliates_list.
+type AffiliatesListQuery struct {
+	Status *string `query:"status"`
+}
+
+// AffiliatesListInput gathers the parameters of affiliates_list.
+type AffiliatesListInput struct {
+	Query AffiliatesListQuery
+}
+
+// GET /v1/affiliates (scope billing:read): List affiliates
+func (s *AffiliatesService) List(ctx context.Context, in AffiliatesListInput, opts ...CallOption) (*AffiliatesList200JSONResponseBody, error) {
+	req := request{method: "GET", path: "/v1/affiliates", query: in.Query}
+	var out AffiliatesList200JSONResponseBody
+	if err := s.c.do(ctx, req, opts, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// AffiliatesListCommissionsQuery holds the query parameters of affiliates_list_commissions.
+type AffiliatesListCommissionsQuery struct {
+	AffiliateId *string `query:"affiliateId"`
+}
+
+// AffiliatesListCommissionsInput gathers the parameters of affiliates_list_commissions.
+type AffiliatesListCommissionsInput struct {
+	Query AffiliatesListCommissionsQuery
+}
+
+// GET /v1/affiliates/commissions (scope billing:read): List what sales paid affiliates
+func (s *AffiliatesService) ListCommissions(ctx context.Context, in AffiliatesListCommissionsInput, opts ...CallOption) (*AffiliatesListCommissions200JSONResponseBody, error) {
+	req := request{method: "GET", path: "/v1/affiliates/commissions", query: in.Query}
+	var out AffiliatesListCommissions200JSONResponseBody
+	if err := s.c.do(ctx, req, opts, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// GET /v1/affiliates/program (scope billing:read): Read the affiliate program
+func (s *AffiliatesService) GetProgram(ctx context.Context, opts ...CallOption) (*AffiliateProgram, error) {
+	req := request{method: "GET", path: "/v1/affiliates/program"}
+	var out AffiliateProgram
+	if err := s.c.do(ctx, req, opts, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// AffiliatesSetProgramInput gathers the parameters of affiliates_set_program.
+type AffiliatesSetProgramInput struct {
+	Body AffiliatesSetProgramJSONRequestBody
+}
+
+// PUT /v1/affiliates/program (scope billing:write): Replace the affiliate program
+func (s *AffiliatesService) SetProgram(ctx context.Context, in AffiliatesSetProgramInput, opts ...CallOption) (*AffiliateProgram, error) {
+	req := request{method: "PUT", path: "/v1/affiliates/program", body: in.Body}
+	var out AffiliateProgram
+	if err := s.c.do(ctx, req, opts, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// AffiliatesGetPath holds the path parameters of affiliates_get.
+type AffiliatesGetPath struct {
+	AffiliateId string `path:"affiliateId"`
+}
+
+// AffiliatesGetInput gathers the parameters of affiliates_get.
+type AffiliatesGetInput struct {
+	Path AffiliatesGetPath
+}
+
+// GET /v1/affiliates/{affiliateId} (scope billing:read): Get an affiliate
+func (s *AffiliatesService) Get(ctx context.Context, in AffiliatesGetInput, opts ...CallOption) (*AffiliatesGet200JSONResponseBody, error) {
+	req := request{method: "GET", path: "/v1/affiliates/{affiliateId}", pathParams: in.Path}
+	var out AffiliatesGet200JSONResponseBody
+	if err := s.c.do(ctx, req, opts, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// AffiliatesSetCommissionPath holds the path parameters of affiliates_set_commission.
+type AffiliatesSetCommissionPath struct {
+	AffiliateId string `path:"affiliateId"`
+}
+
+// AffiliatesSetCommissionInput gathers the parameters of affiliates_set_commission.
+type AffiliatesSetCommissionInput struct {
+	Path AffiliatesSetCommissionPath
+	Body AffiliatesSetCommissionJSONRequestBody
+}
+
+// PUT /v1/affiliates/{affiliateId}/commission (scope billing:write): Set an affiliate's own rate
+func (s *AffiliatesService) SetCommission(ctx context.Context, in AffiliatesSetCommissionInput, opts ...CallOption) (*StoreAffiliate, error) {
+	req := request{method: "PUT", path: "/v1/affiliates/{affiliateId}/commission", pathParams: in.Path, body: in.Body}
+	var out StoreAffiliate
+	if err := s.c.do(ctx, req, opts, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// AffiliatesDecidePath holds the path parameters of affiliates_decide.
+type AffiliatesDecidePath struct {
+	AffiliateId string `path:"affiliateId"`
+}
+
+// AffiliatesDecideInput gathers the parameters of affiliates_decide.
+type AffiliatesDecideInput struct {
+	Path AffiliatesDecidePath
+	Body AffiliatesDecideJSONRequestBody
+}
+
+// POST /v1/affiliates/{affiliateId}/decision (scope billing:write): Decide on an affiliate
+func (s *AffiliatesService) Decide(ctx context.Context, in AffiliatesDecideInput, opts ...CallOption) (*StoreAffiliate, error) {
+	req := request{method: "POST", path: "/v1/affiliates/{affiliateId}/decision", pathParams: in.Path, body: in.Body}
+	var out StoreAffiliate
+	if err := s.c.do(ctx, req, opts, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// GET /v1/catalog (scope config:read): Read the catalog
+func (s *CatalogService) Read(ctx context.Context, opts ...CallOption) (*CatalogRead, error) {
+	req := request{method: "GET", path: "/v1/catalog"}
+	var out CatalogRead
+	if err := s.c.do(ctx, req, opts, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
 
 // CheckoutsCreateInput gathers the parameters of checkouts_create.
 type CheckoutsCreateInput struct {
@@ -247,6 +444,21 @@ func (s *CustomersService) Create(ctx context.Context, in CustomersCreateInput, 
 	return &out, nil
 }
 
+// CustomersCreateLeadInput gathers the parameters of customers_create_lead.
+type CustomersCreateLeadInput struct {
+	Body CustomersCreateLeadJSONRequestBody
+}
+
+// POST /v1/customers/leads (scope customers:write): Create a customer without a product
+func (s *CustomersService) CreateLead(ctx context.Context, in CustomersCreateLeadInput, opts ...CallOption) (*Customer, error) {
+	req := request{method: "POST", path: "/v1/customers/leads", body: in.Body}
+	var out Customer
+	if err := s.c.do(ctx, req, opts, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // CustomersGetPath holds the path parameters of customers_get.
 type CustomersGetPath struct {
 	CustomerId string `path:"customerId"`
@@ -359,6 +571,21 @@ func (s *LicensesService) Validate(ctx context.Context, in LicensesValidateInput
 	return &out, nil
 }
 
+// LinksCreateInput gathers the parameters of links_create.
+type LinksCreateInput struct {
+	Body LinksCreateJSONRequestBody
+}
+
+// POST /v1/links (scope links:write): Create a reusable checkout link for a product
+func (s *LinksService) Create(ctx context.Context, in LinksCreateInput, opts ...CallOption) (*PaymentLinkCreated, error) {
+	req := request{method: "POST", path: "/v1/links", body: in.Body}
+	var out PaymentLinkCreated
+	if err := s.c.do(ctx, req, opts, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // LinksGetDraftPath holds the path parameters of links_get_draft.
 type LinksGetDraftPath struct {
 	DraftKey string `path:"draftKey"`
@@ -450,6 +677,27 @@ func (s *PaymentsService) List(ctx context.Context, in PaymentsListInput, opts .
 	return &out, nil
 }
 
+// PaymentsSummarizeQuery holds the query parameters of payments_summarize.
+type PaymentsSummarizeQuery struct {
+	From *string `query:"from"`
+	To   *string `query:"to"`
+}
+
+// PaymentsSummarizeInput gathers the parameters of payments_summarize.
+type PaymentsSummarizeInput struct {
+	Query PaymentsSummarizeQuery
+}
+
+// GET /v1/payments/summary (scope payments:read): Sum up sales in a period
+func (s *PaymentsService) Summarize(ctx context.Context, in PaymentsSummarizeInput, opts ...CallOption) (*SalesSummary, error) {
+	req := request{method: "GET", path: "/v1/payments/summary", query: in.Query}
+	var out SalesSummary
+	if err := s.c.do(ctx, req, opts, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // PaymentsGetPath holds the path parameters of payments_get.
 type PaymentsGetPath struct {
 	PaymentId string `path:"paymentId"`
@@ -464,6 +712,16 @@ type PaymentsGetInput struct {
 func (s *PaymentsService) Get(ctx context.Context, in PaymentsGetInput, opts ...CallOption) (*Payment, error) {
 	req := request{method: "GET", path: "/v1/payments/{paymentId}", pathParams: in.Path}
 	var out Payment
+	if err := s.c.do(ctx, req, opts, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// GET /v1/payouts (scope account:admin): Read what the business is owed and its latest payouts
+func (s *PayoutsService) Status(ctx context.Context, opts ...CallOption) (*PayoutStatus, error) {
+	req := request{method: "GET", path: "/v1/payouts"}
+	var out PayoutStatus
 	if err := s.c.do(ctx, req, opts, &out); err != nil {
 		return nil, err
 	}
@@ -593,6 +851,16 @@ type ProductsCreateDeliverableUploadInput struct {
 func (s *ProductsService) CreateDeliverableUpload(ctx context.Context, in ProductsCreateDeliverableUploadInput, opts ...CallOption) (*PresignDeliverableResponse, error) {
 	req := request{method: "POST", path: "/v1/products/{productId}/deliverable/upload", pathParams: in.Path, body: in.Body}
 	var out PresignDeliverableResponse
+	if err := s.c.do(ctx, req, opts, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// GET /v1/receiving (scope account:admin): Read where the business registration stands
+func (s *ReceivingService) Status(ctx context.Context, opts ...CallOption) (*ReceivingStatus, error) {
+	req := request{method: "GET", path: "/v1/receiving"}
+	var out ReceivingStatus
 	if err := s.c.do(ctx, req, opts, &out); err != nil {
 		return nil, err
 	}
@@ -780,6 +1048,17 @@ type Operation struct {
 
 // Operations lists the contract operations.
 var Operations = []Operation{
+	{OperationID: "affiliates_list_programs", Tag: "affiliates", Service: "Affiliates", Method: "ListPrograms", HTTPMethod: "GET", Path: "/v1/affiliate-programs", Scope: "billing:read"},
+	{OperationID: "affiliates_list_earned_commissions", Tag: "affiliates", Service: "Affiliates", Method: "ListEarnedCommissions", HTTPMethod: "GET", Path: "/v1/affiliate-programs/commissions", Scope: "billing:read"},
+	{OperationID: "affiliates_apply", Tag: "affiliates", Service: "Affiliates", Method: "Apply", HTTPMethod: "POST", Path: "/v1/affiliate-programs/{slug}/apply", Scope: "billing:write"},
+	{OperationID: "affiliates_list", Tag: "affiliates", Service: "Affiliates", Method: "List", HTTPMethod: "GET", Path: "/v1/affiliates", Scope: "billing:read"},
+	{OperationID: "affiliates_list_commissions", Tag: "affiliates", Service: "Affiliates", Method: "ListCommissions", HTTPMethod: "GET", Path: "/v1/affiliates/commissions", Scope: "billing:read"},
+	{OperationID: "affiliates_get_program", Tag: "affiliates", Service: "Affiliates", Method: "GetProgram", HTTPMethod: "GET", Path: "/v1/affiliates/program", Scope: "billing:read"},
+	{OperationID: "affiliates_set_program", Tag: "affiliates", Service: "Affiliates", Method: "SetProgram", HTTPMethod: "PUT", Path: "/v1/affiliates/program", Scope: "billing:write"},
+	{OperationID: "affiliates_get", Tag: "affiliates", Service: "Affiliates", Method: "Get", HTTPMethod: "GET", Path: "/v1/affiliates/{affiliateId}", Scope: "billing:read"},
+	{OperationID: "affiliates_set_commission", Tag: "affiliates", Service: "Affiliates", Method: "SetCommission", HTTPMethod: "PUT", Path: "/v1/affiliates/{affiliateId}/commission", Scope: "billing:write"},
+	{OperationID: "affiliates_decide", Tag: "affiliates", Service: "Affiliates", Method: "Decide", HTTPMethod: "POST", Path: "/v1/affiliates/{affiliateId}/decision", Scope: "billing:write"},
+	{OperationID: "catalog_read", Tag: "catalog", Service: "Catalog", Method: "Read", HTTPMethod: "GET", Path: "/v1/catalog", Scope: "config:read"},
 	{OperationID: "checkouts_create", Tag: "checkouts", Service: "Checkouts", Method: "Create", HTTPMethod: "POST", Path: "/v1/checkouts", Scope: "invoices:write"},
 	{OperationID: "checkouts_get", Tag: "checkouts", Service: "Checkouts", Method: "Get", HTTPMethod: "GET", Path: "/v1/checkouts/{checkoutId}", Scope: "invoices:read"},
 	{OperationID: "config_pull", Tag: "config", Service: "Config", Method: "Pull", HTTPMethod: "GET", Path: "/v1/config", Scope: "config:read"},
@@ -790,23 +1069,28 @@ var Operations = []Operation{
 	{OperationID: "customer_sessions_verify", Tag: "customer_sessions", Service: "CustomerSessions", Method: "Verify", HTTPMethod: "GET", Path: "/v1/customer-sessions/verify", Scope: "billing:read"},
 	{OperationID: "customers_list", Tag: "customers", Service: "Customers", Method: "List", HTTPMethod: "GET", Path: "/v1/customers", Scope: "customers:read"},
 	{OperationID: "customers_create", Tag: "customers", Service: "Customers", Method: "Create", HTTPMethod: "POST", Path: "/v1/customers", Scope: "customers:write"},
+	{OperationID: "customers_create_lead", Tag: "customers", Service: "Customers", Method: "CreateLead", HTTPMethod: "POST", Path: "/v1/customers/leads", Scope: "customers:write"},
 	{OperationID: "customers_get", Tag: "customers", Service: "Customers", Method: "Get", HTTPMethod: "GET", Path: "/v1/customers/{customerId}", Scope: "customers:read"},
 	{OperationID: "customers_get_wallet", Tag: "customers", Service: "Customers", Method: "GetWallet", HTTPMethod: "GET", Path: "/v1/customers/{enrollmentId}/wallet", Scope: "customers:read"},
 	{OperationID: "customers_credit_wallet", Tag: "customers", Service: "Customers", Method: "CreditWallet", HTTPMethod: "POST", Path: "/v1/customers/{enrollmentId}/wallet/credit", Scope: "customers:write"},
 	{OperationID: "licenses_activate", Tag: "licenses", Service: "Licenses", Method: "Activate", HTTPMethod: "POST", Path: "/v1/licenses/activate", Scope: "licenses:write"},
 	{OperationID: "licenses_deactivate", Tag: "licenses", Service: "Licenses", Method: "Deactivate", HTTPMethod: "POST", Path: "/v1/licenses/deactivate", Scope: "licenses:write"},
 	{OperationID: "licenses_validate", Tag: "licenses", Service: "Licenses", Method: "Validate", HTTPMethod: "POST", Path: "/v1/licenses/validate", Scope: "licenses:write"},
+	{OperationID: "links_create", Tag: "links", Service: "Links", Method: "Create", HTTPMethod: "POST", Path: "/v1/links", Scope: "links:write"},
 	{OperationID: "links_get_draft", Tag: "links", Service: "Links", Method: "GetDraft", HTTPMethod: "GET", Path: "/v1/links/drafts/{draftKey}", Scope: "links:write"},
 	{OperationID: "links_save_draft", Tag: "links", Service: "Links", Method: "SaveDraft", HTTPMethod: "PUT", Path: "/v1/links/drafts/{draftKey}", Scope: "links:write"},
 	{OperationID: "links_publish_draft", Tag: "links", Service: "Links", Method: "PublishDraft", HTTPMethod: "POST", Path: "/v1/links/drafts/{draftKey}/publish", Scope: "links:write"},
 	{OperationID: "payments_list", Tag: "payments", Service: "Payments", Method: "List", HTTPMethod: "GET", Path: "/v1/payments", Scope: "payments:read"},
+	{OperationID: "payments_summarize", Tag: "payments", Service: "Payments", Method: "Summarize", HTTPMethod: "GET", Path: "/v1/payments/summary", Scope: "payments:read"},
 	{OperationID: "payments_get", Tag: "payments", Service: "Payments", Method: "Get", HTTPMethod: "GET", Path: "/v1/payments/{paymentId}", Scope: "payments:read"},
+	{OperationID: "payouts_status", Tag: "payouts", Service: "Payouts", Method: "Status", HTTPMethod: "GET", Path: "/v1/payouts", Scope: "account:admin"},
 	{OperationID: "products_get_draft", Tag: "products", Service: "Products", Method: "GetDraft", HTTPMethod: "GET", Path: "/v1/products/drafts/{draftKey}", Scope: "products:write"},
 	{OperationID: "products_save_draft", Tag: "products", Service: "Products", Method: "SaveDraft", HTTPMethod: "PUT", Path: "/v1/products/drafts/{draftKey}", Scope: "products:write"},
 	{OperationID: "products_publish_draft", Tag: "products", Service: "Products", Method: "PublishDraft", HTTPMethod: "POST", Path: "/v1/products/drafts/{draftKey}/publish", Scope: "products:write"},
 	{OperationID: "products_get_deliverable", Tag: "products", Service: "Products", Method: "GetDeliverable", HTTPMethod: "GET", Path: "/v1/products/{productId}/deliverable", Scope: "products:write"},
 	{OperationID: "products_set_deliverable", Tag: "products", Service: "Products", Method: "SetDeliverable", HTTPMethod: "PUT", Path: "/v1/products/{productId}/deliverable", Scope: "products:write"},
 	{OperationID: "products_create_deliverable_upload", Tag: "products", Service: "Products", Method: "CreateDeliverableUpload", HTTPMethod: "POST", Path: "/v1/products/{productId}/deliverable/upload", Scope: "products:write"},
+	{OperationID: "receiving_status", Tag: "receiving", Service: "Receiving", Method: "Status", HTTPMethod: "GET", Path: "/v1/receiving", Scope: "account:admin"},
 	{OperationID: "subscriptions_list", Tag: "subscriptions", Service: "Subscriptions", Method: "List", HTTPMethod: "GET", Path: "/v1/subscriptions", Scope: "subscriptions:read"},
 	{OperationID: "subscriptions_get", Tag: "subscriptions", Service: "Subscriptions", Method: "Get", HTTPMethod: "GET", Path: "/v1/subscriptions/{subscriptionId}", Scope: "subscriptions:read"},
 	{OperationID: "subscriptions_cancel", Tag: "subscriptions", Service: "Subscriptions", Method: "Cancel", HTTPMethod: "POST", Path: "/v1/subscriptions/{subscriptionId}/cancel", Scope: "subscriptions:write"},
