@@ -11,6 +11,111 @@ import (
 	"github.com/oapi-codegen/runtime"
 )
 
+// Defines values for AffiliateCommissionType.
+const (
+	Fixed   AffiliateCommissionType = "fixed"
+	Percent AffiliateCommissionType = "percent"
+)
+
+// Valid indicates whether the value is a known member of the AffiliateCommissionType enum.
+func (e AffiliateCommissionType) Valid() bool {
+	switch e {
+	case Fixed:
+		return true
+	case Percent:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AffiliateCommissionLineStatus.
+const (
+	AffiliateCommissionLineStatusAvailable AffiliateCommissionLineStatus = "available"
+	AffiliateCommissionLineStatusInPayout  AffiliateCommissionLineStatus = "in_payout"
+	AffiliateCommissionLineStatusPaid      AffiliateCommissionLineStatus = "paid"
+	AffiliateCommissionLineStatusPending   AffiliateCommissionLineStatus = "pending"
+	AffiliateCommissionLineStatusReversed  AffiliateCommissionLineStatus = "reversed"
+)
+
+// Valid indicates whether the value is a known member of the AffiliateCommissionLineStatus enum.
+func (e AffiliateCommissionLineStatus) Valid() bool {
+	switch e {
+	case AffiliateCommissionLineStatusAvailable:
+		return true
+	case AffiliateCommissionLineStatusInPayout:
+		return true
+	case AffiliateCommissionLineStatusPaid:
+		return true
+	case AffiliateCommissionLineStatusPending:
+		return true
+	case AffiliateCommissionLineStatusReversed:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AffiliateProgramApproval.
+const (
+	Auto   AffiliateProgramApproval = "auto"
+	Manual AffiliateProgramApproval = "manual"
+)
+
+// Valid indicates whether the value is a known member of the AffiliateProgramApproval enum.
+func (e AffiliateProgramApproval) Valid() bool {
+	switch e {
+	case Auto:
+		return true
+	case Manual:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AffiliateProgramRenewals.
+const (
+	All   AffiliateProgramRenewals = "all"
+	First AffiliateProgramRenewals = "first"
+)
+
+// Valid indicates whether the value is a known member of the AffiliateProgramRenewals enum.
+func (e AffiliateProgramRenewals) Valid() bool {
+	switch e {
+	case All:
+		return true
+	case First:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AffiliateStatus.
+const (
+	AffiliateStatusActive   AffiliateStatus = "active"
+	AffiliateStatusDisabled AffiliateStatus = "disabled"
+	AffiliateStatusPending  AffiliateStatus = "pending"
+	AffiliateStatusRejected AffiliateStatus = "rejected"
+)
+
+// Valid indicates whether the value is a known member of the AffiliateStatus enum.
+func (e AffiliateStatus) Valid() bool {
+	switch e {
+	case AffiliateStatusActive:
+		return true
+	case AffiliateStatusDisabled:
+		return true
+	case AffiliateStatusPending:
+		return true
+	case AffiliateStatusRejected:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for CheckoutSessionActionKind.
 const (
 	StripeCheckoutElements CheckoutSessionActionKind = "stripe_checkout_elements"
@@ -541,6 +646,7 @@ const (
 	PaymentMethodBankTransfer PaymentMethod = "bank_transfer"
 	PaymentMethodCard         PaymentMethod = "card"
 	PaymentMethodCrypto       PaymentMethod = "crypto"
+	PaymentMethodMoonpay      PaymentMethod = "moonpay"
 	PaymentMethodPix          PaymentMethod = "pix"
 )
 
@@ -552,6 +658,8 @@ func (e PaymentMethod) Valid() bool {
 	case PaymentMethodCard:
 		return true
 	case PaymentMethodCrypto:
+		return true
+	case PaymentMethodMoonpay:
 		return true
 	case PaymentMethodPix:
 		return true
@@ -857,6 +965,33 @@ func (e PutDeliverableRequestKind) Valid() bool {
 	}
 }
 
+// Defines values for ReceivingStatusRegistration.
+const (
+	ReceivingStatusRegistrationApproved   ReceivingStatusRegistration = "approved"
+	ReceivingStatusRegistrationDraft      ReceivingStatusRegistration = "draft"
+	ReceivingStatusRegistrationKycPending ReceivingStatusRegistration = "kyc_pending"
+	ReceivingStatusRegistrationRejected   ReceivingStatusRegistration = "rejected"
+	ReceivingStatusRegistrationSubmitted  ReceivingStatusRegistration = "submitted"
+)
+
+// Valid indicates whether the value is a known member of the ReceivingStatusRegistration enum.
+func (e ReceivingStatusRegistration) Valid() bool {
+	switch e {
+	case ReceivingStatusRegistrationApproved:
+		return true
+	case ReceivingStatusRegistrationDraft:
+		return true
+	case ReceivingStatusRegistrationKycPending:
+		return true
+	case ReceivingStatusRegistrationRejected:
+		return true
+	case ReceivingStatusRegistrationSubmitted:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for SiteFieldType.
 const (
 	SiteFieldTypeChoice   SiteFieldType = "choice"
@@ -994,19 +1129,19 @@ func (e VersionPricingModel) Valid() bool {
 
 // Defines values for VersionStatus.
 const (
-	Archived  VersionStatus = "archived"
-	Draft     VersionStatus = "draft"
-	Published VersionStatus = "published"
+	VersionStatusArchived  VersionStatus = "archived"
+	VersionStatusDraft     VersionStatus = "draft"
+	VersionStatusPublished VersionStatus = "published"
 )
 
 // Valid indicates whether the value is a known member of the VersionStatus enum.
 func (e VersionStatus) Valid() bool {
 	switch e {
-	case Archived:
+	case VersionStatusArchived:
 		return true
-	case Draft:
+	case VersionStatusDraft:
 		return true
-	case Published:
+	case VersionStatusPublished:
 		return true
 	default:
 		return false
@@ -1208,6 +1343,27 @@ const (
 func (e PlanChangedErrorCode) Valid() bool {
 	switch e {
 	case PlanChangedErrorCodePlanChanged:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AffiliatesDecideJSONBodyAction.
+const (
+	Approve AffiliatesDecideJSONBodyAction = "approve"
+	Disable AffiliatesDecideJSONBodyAction = "disable"
+	Reject  AffiliatesDecideJSONBodyAction = "reject"
+)
+
+// Valid indicates whether the value is a known member of the AffiliatesDecideJSONBodyAction enum.
+func (e AffiliatesDecideJSONBodyAction) Valid() bool {
+	switch e {
+	case Approve:
+		return true
+	case Disable:
+		return true
+	case Reject:
 		return true
 	default:
 		return false
@@ -1827,6 +1983,143 @@ func (e SubscriptionsListParamsStatus) Valid() bool {
 	default:
 		return false
 	}
+}
+
+// AffiliateCommission defines model for AffiliateCommission.
+type AffiliateCommission struct {
+	// Currency Fixed only: the sale currency it applies to; a sale in another currency earns nothing fixed
+	Currency *string                 `json:"currency,omitempty"`
+	Type     AffiliateCommissionType `json:"type"`
+
+	// Value Up to two decimals; a percent is above 0 and up to 100
+	Value string `json:"value"`
+}
+
+// AffiliateCommissionType defines model for AffiliateCommission.Type.
+type AffiliateCommissionType string
+
+// AffiliateCommissionLine defines model for AffiliateCommissionLine.
+type AffiliateCommissionLine struct {
+	// Affiliate The affiliate Account's name
+	Affiliate   string `json:"affiliate"`
+	AffiliateId string `json:"affiliateId"`
+
+	// Amount What is owed now
+	Amount string `json:"amount"`
+
+	// BuyerEmail Only in the store's list
+	BuyerEmail *string `json:"buyerEmail,omitempty"`
+	Code       string  `json:"code"`
+	Currency   string  `json:"currency"`
+
+	// Earned What the sale booked for the affiliate
+	Earned       string     `json:"earned"`
+	PaidAt       *time.Time `json:"paidAt,omitempty"`
+	PaymentId    string     `json:"paymentId"`
+	Product      string     `json:"product"`
+	ReleaseAfter *time.Time `json:"releaseAfter,omitempty"`
+	Renewal      bool       `json:"renewal"`
+
+	// Reversed What refunds and disputes took back
+	Reversed string `json:"reversed"`
+
+	// Status pending until releaseAfter (or while the sale is held); available for the next fortnightly payout cycle; in_payout in a payout not sent yet; paid; reversed whole by refunds or disputes.
+	Status AffiliateCommissionLineStatus `json:"status"`
+	Store  AffiliateCommissionLine_Store `json:"store"`
+}
+
+// AffiliateCommissionLineStatus pending until releaseAfter (or while the sale is held); available for the next fortnightly payout cycle; in_payout in a payout not sent yet; paid; reversed whole by refunds or disputes.
+type AffiliateCommissionLineStatus string
+
+// AffiliateCommissionLine_Store defines model for AffiliateCommissionLine.Store.
+type AffiliateCommissionLine_Store struct {
+	Name string `json:"name"`
+	Slug string `json:"slug"`
+}
+
+// AffiliateCommissionTotal defines model for AffiliateCommissionTotal.
+type AffiliateCommissionTotal struct {
+	Available string `json:"available"`
+	Currency  string `json:"currency"`
+	InPayout  string `json:"inPayout"`
+	Paid      string `json:"paid"`
+	Pending   string `json:"pending"`
+}
+
+// AffiliateMembership defines model for AffiliateMembership.
+type AffiliateMembership struct {
+	AppliedAt  time.Time           `json:"appliedAt"`
+	Clicks     int                 `json:"clicks"`
+	Code       string              `json:"code"`
+	Commission AffiliateCommission `json:"commission"`
+	CookieDays int                 `json:"cookieDays"`
+	Id         string              `json:"id"`
+
+	// Links Each of the store's checkouts with ?aff= on it; empty until active
+	Links     []AffiliateMembership_Links `json:"links"`
+	Referrals int                         `json:"referrals"`
+	Status    AffiliateStatus             `json:"status"`
+	Store     AffiliateMembership_Store   `json:"store"`
+}
+
+// AffiliateMembership_Links defines model for AffiliateMembership.Links.
+type AffiliateMembership_Links struct {
+	Commission AffiliateCommission `json:"commission"`
+	Label      *string             `json:"label,omitempty"`
+	Product    string              `json:"product"`
+	Url        string              `json:"url"`
+}
+
+// AffiliateMembership_Store defines model for AffiliateMembership.Store.
+type AffiliateMembership_Store struct {
+	Name string `json:"name"`
+	Slug string `json:"slug"`
+}
+
+// AffiliateProgram defines model for AffiliateProgram.
+type AffiliateProgram struct {
+	Approval   AffiliateProgramApproval `json:"approval"`
+	Commission AffiliateCommission      `json:"commission"`
+	CookieDays int                      `json:"cookieDays"`
+	Enabled    bool                     `json:"enabled"`
+
+	// Products Rates of their own for some products, over the program's. A sale earns the affiliate's own rate, else its product's, else the program's. Each product at most once; only this store's products.
+	Products *[]AffiliateProgram_Products `json:"products,omitempty"`
+	Renewals AffiliateProgramRenewals     `json:"renewals"`
+}
+
+// AffiliateProgramApproval defines model for AffiliateProgram.Approval.
+type AffiliateProgramApproval string
+
+// AffiliateProgram_Products defines model for AffiliateProgram.Products.
+type AffiliateProgram_Products struct {
+	Commission AffiliateCommission `json:"commission"`
+
+	// ProductId A product's id. Starts with `prod_`; the rest is 22 base62 characters. A bare UUID is still accepted as input while clients move over.
+	ProductId ProductId `json:"productId"`
+}
+
+// AffiliateProgramRenewals defines model for AffiliateProgram.Renewals.
+type AffiliateProgramRenewals string
+
+// AffiliateReferral defines model for AffiliateReferral.
+type AffiliateReferral struct {
+	Currency  string     `json:"currency"`
+	Email     string     `json:"email"`
+	InvoiceId string     `json:"invoiceId"`
+	PaidAt    *time.Time `json:"paidAt,omitempty"`
+	Product   string     `json:"product"`
+	Total     string     `json:"total"`
+}
+
+// AffiliateStatus defines model for AffiliateStatus.
+type AffiliateStatus string
+
+// CatalogRead defines model for CatalogRead.
+type CatalogRead struct {
+	Links           []map[string]interface{} `json:"links"`
+	Products        []map[string]interface{} `json:"products"`
+	ProductsHasMore bool                     `json:"productsHasMore"`
 }
 
 // Checkout defines model for Checkout.
@@ -2614,7 +2907,7 @@ type PaymentLink struct {
 	// ProductVersionId The product version this link sells, fixed when the link was created. Publishing a new version never reprices a link already issued. Null on a link that follows its option (optionId) or, without one, the default version, resolved at pay time.
 	ProductVersionId *string `json:"productVersionId,omitempty"`
 
-	// Recovery Cart recovery (preview cart_recovery; docs/state-machines/checkout.md). A buyer who typed an e-mail and left is reminded an hour later and once more before the checkout expires, the second time with `couponId`.
+	// Recovery Cart recovery (docs/state-machines/checkout.md). A buyer who typed an e-mail and left is reminded an hour later and once more before the checkout expires, the second time with `couponId`.
 	Recovery  *PaymentLinkRecovery `json:"recovery,omitempty"`
 	RevokedAt *time.Time           `json:"revokedAt,omitempty"`
 
@@ -2650,7 +2943,22 @@ type PaymentLinkChoiceBillingCycle string
 // PaymentLinkChoicePricingModel defines model for PaymentLinkChoice.PricingModel.
 type PaymentLinkChoicePricingModel string
 
-// PaymentLinkRecovery Cart recovery (preview cart_recovery; docs/state-machines/checkout.md). A buyer who typed an e-mail and left is reminded an hour later and once more before the checkout expires, the second time with `couponId`.
+// PaymentLinkCreated defines model for PaymentLinkCreated.
+type PaymentLinkCreated struct {
+	Active    bool      `json:"active"`
+	CreatedAt time.Time `json:"createdAt"`
+	Id        string    `json:"id"`
+
+	// ProductId A product's id. Starts with `prod_`; the rest is 22 base62 characters. A bare UUID is still accepted as input while clients move over.
+	ProductId ProductId `json:"productId"`
+	Token     string    `json:"token"`
+
+	// Url The address to share.
+	Url                  *string                `json:"url,omitempty"`
+	AdditionalProperties map[string]interface{} `json:"-"`
+}
+
+// PaymentLinkRecovery Cart recovery (docs/state-machines/checkout.md). A buyer who typed an e-mail and left is reminded an hour later and once more before the checkout expires, the second time with `couponId`.
 type PaymentLinkRecovery struct {
 	// CouponId The coupon the second reminder offers.
 	CouponId *string `json:"couponId,omitempty"`
@@ -2663,6 +2971,27 @@ type PaymentList struct {
 
 	// NextCursor Cursor of the next page; null on a short page.
 	NextCursor *string `json:"nextCursor"`
+}
+
+// PayoutStatus defines model for PayoutStatus.
+type PayoutStatus struct {
+	AsOf     time.Time                `json:"asOf"`
+	Balances []PayoutStatus_Balances  `json:"balances"`
+	Payouts  []map[string]interface{} `json:"payouts"`
+}
+
+// PayoutStatus_Balances defines model for PayoutStatus.Balances.
+type PayoutStatus_Balances struct {
+	Available  string  `json:"available"`
+	Currency   string  `json:"currency"`
+	Held       string  `json:"held"`
+	Paid       string  `json:"paid"`
+	Pending    string  `json:"pending"`
+	Processing string  `json:"processing"`
+	Receivable string  `json:"receivable"`
+	Releasable *string `json:"releasable,omitempty"`
+	Reserve    string  `json:"reserve"`
+	Review     string  `json:"review"`
 }
 
 // PresignDeliverableRequest defines model for PresignDeliverableRequest.
@@ -2861,6 +3190,38 @@ type PutDeliverableRequest struct {
 // PutDeliverableRequestKind defines model for PutDeliverableRequest.Kind.
 type PutDeliverableRequestKind string
 
+// ReceivingStatus defines model for ReceivingStatus.
+type ReceivingStatus struct {
+	Registered   bool                        `json:"registered"`
+	Registration ReceivingStatusRegistration `json:"registration"`
+}
+
+// ReceivingStatusRegistration defines model for ReceivingStatus.Registration.
+type ReceivingStatusRegistration string
+
+// SalesSummary defines model for SalesSummary.
+type SalesSummary struct {
+	Currencies []SalesSummary_Currencies `json:"currencies"`
+	From       time.Time                 `json:"from"`
+	To         time.Time                 `json:"to"`
+}
+
+// SalesSummary_Currencies defines model for SalesSummary.Currencies.
+type SalesSummary_Currencies struct {
+	// Charged What buyers paid
+	Charged  string `json:"charged"`
+	Currency string `json:"currency"`
+
+	// Held The part of the net waiting for something before it accrues.
+	Held     string `json:"held"`
+	InfiFee  string `json:"infiFee"`
+	Net      string `json:"net"`
+	Refunded string `json:"refunded"`
+	Refunds  int    `json:"refunds"`
+	Sales    int    `json:"sales"`
+	Tax      string `json:"tax"`
+}
+
 // SaveLinkDraftRequest Body of `links_save_draft`. `product` names exactly one of `draftKey` and `productId`; `productVersionId` only goes with `productId`.
 type SaveLinkDraftRequest struct {
 	Appearance *LinkAppearance              `json:"appearance,omitempty"`
@@ -2899,6 +3260,26 @@ type SiteField struct {
 
 // SiteFieldType image holds a key from POST /catalog/images/presign; video a YouTube or Vimeo link; datetime an RFC 3339 instant; embed a Calendly, Cal.com, Tally or Typeform link.
 type SiteFieldType string
+
+// StoreAffiliate defines model for StoreAffiliate.
+type StoreAffiliate struct {
+	AppliedAt time.Time `json:"appliedAt"`
+	Clicks    int       `json:"clicks"`
+
+	// Code The ?aff= value
+	Code string `json:"code"`
+
+	// Commission The affiliate's own rate; null follows the program's
+	Commission          AffiliateCommission `json:"commission"`
+	DecidedAt           *time.Time          `json:"decidedAt,omitempty"`
+	EffectiveCommission AffiliateCommission `json:"effectiveCommission"`
+	Email               *string             `json:"email,omitempty"`
+	Id                  string              `json:"id"`
+	Name                string              `json:"name"`
+	Referrals           int                 `json:"referrals"`
+	Slug                string              `json:"slug"`
+	Status              AffiliateStatus     `json:"status"`
+}
 
 // SubscriptionCancelRequest defines model for SubscriptionCancelRequest.
 type SubscriptionCancelRequest struct {
@@ -3031,7 +3412,7 @@ type WalletMutationRequest struct {
 	// Amount Decimal string.
 	Amount string `json:"amount"`
 
-	// ExpiresAt Credit only, behind the `expiring_credits` preview (#432; 403 `expiring_credits_unavailable` without it). A future instant after which what is left of this grant is taken off the balance by the worker. Debits spend the soonest-expiring credit first.
+	// ExpiresAt Credit only (#432). A future instant after which what is left of this grant is taken off the balance by the worker. Debits spend the soonest-expiring credit first.
 	ExpiresAt *time.Time `json:"expiresAt,omitempty"`
 
 	// IdempotencyKey When set, the mutation is idempotent under this key.
@@ -3315,6 +3696,96 @@ type Unauthorized = ErrorResponse
 // ValidationFailed 422 body. Same flat shape as Error plus `errors[]`, the per-field detail — this array is where the actionable sentence lives (e.g. "product has no published version"), so a client that ignores it discards the fix.
 type ValidationFailed = ValidationError
 
+// AffiliatesListPrograms200JSONResponseBody defines parameters for AffiliatesListPrograms.
+type AffiliatesListPrograms200JSONResponseBody struct {
+	Programs []AffiliateMembership `json:"programs"`
+}
+
+// AffiliatesListEarnedCommissions200JSONResponseBody defines parameters for AffiliatesListEarnedCommissions.
+type AffiliatesListEarnedCommissions200JSONResponseBody struct {
+	Commissions []AffiliateCommissionLine  `json:"commissions"`
+	Totals      []AffiliateCommissionTotal `json:"totals"`
+}
+
+// AffiliatesApplyParams defines parameters for AffiliatesApply.
+type AffiliatesApplyParams struct {
+	// IdempotencyKey Client-supplied key for safe retries. The first response for a key is stored and replayed verbatim on any retry with the same key.
+	IdempotencyKey *IdempotencyKey `json:"Idempotency-Key,omitempty"`
+}
+
+// AffiliatesListParams defines parameters for AffiliatesList.
+type AffiliatesListParams struct {
+	Status *AffiliateStatus `form:"status,omitempty" json:"status,omitempty"`
+}
+
+// AffiliatesList200JSONResponseBody defines parameters for AffiliatesList.
+type AffiliatesList200JSONResponseBody struct {
+	Affiliates []StoreAffiliate `json:"affiliates"`
+	Counts     map[string]int   `json:"counts"`
+}
+
+// AffiliatesListCommissionsParams defines parameters for AffiliatesListCommissions.
+type AffiliatesListCommissionsParams struct {
+	AffiliateId *string `form:"affiliateId,omitempty" json:"affiliateId,omitempty"`
+}
+
+// AffiliatesListCommissions200JSONResponseBody defines parameters for AffiliatesListCommissions.
+type AffiliatesListCommissions200JSONResponseBody struct {
+	Commissions []AffiliateCommissionLine  `json:"commissions"`
+	Totals      []AffiliateCommissionTotal `json:"totals"`
+}
+
+// AffiliatesSetProgramParams defines parameters for AffiliatesSetProgram.
+type AffiliatesSetProgramParams struct {
+	// IdempotencyKey Client-supplied key for safe retries. The first response for a key is stored and replayed verbatim on any retry with the same key.
+	IdempotencyKey *IdempotencyKey `json:"Idempotency-Key,omitempty"`
+}
+
+// AffiliatesGet200JSONResponseBody defines parameters for AffiliatesGet.
+type AffiliatesGet200JSONResponseBody struct {
+	AppliedAt time.Time `json:"appliedAt"`
+	Clicks    int       `json:"clicks"`
+
+	// Code The ?aff= value
+	Code string `json:"code"`
+
+	// Commission The affiliate's own rate; null follows the program's
+	Commission          AffiliateCommission `json:"commission"`
+	DecidedAt           *time.Time          `json:"decidedAt,omitempty"`
+	EffectiveCommission AffiliateCommission `json:"effectiveCommission"`
+	Email               *string             `json:"email,omitempty"`
+	Id                  string              `json:"id"`
+	Name                string              `json:"name"`
+	Referrals           []AffiliateReferral `json:"referrals"`
+	Slug                string              `json:"slug"`
+	Status              AffiliateStatus     `json:"status"`
+}
+
+// AffiliatesSetCommissionJSONBody defines parameters for AffiliatesSetCommission.
+type AffiliatesSetCommissionJSONBody struct {
+	Commission *AffiliateCommission `json:"commission"`
+}
+
+// AffiliatesSetCommissionParams defines parameters for AffiliatesSetCommission.
+type AffiliatesSetCommissionParams struct {
+	// IdempotencyKey Client-supplied key for safe retries. The first response for a key is stored and replayed verbatim on any retry with the same key.
+	IdempotencyKey *IdempotencyKey `json:"Idempotency-Key,omitempty"`
+}
+
+// AffiliatesDecideJSONBody defines parameters for AffiliatesDecide.
+type AffiliatesDecideJSONBody struct {
+	Action AffiliatesDecideJSONBodyAction `json:"action"`
+}
+
+// AffiliatesDecideParams defines parameters for AffiliatesDecide.
+type AffiliatesDecideParams struct {
+	// IdempotencyKey Client-supplied key for safe retries. The first response for a key is stored and replayed verbatim on any retry with the same key.
+	IdempotencyKey *IdempotencyKey `json:"Idempotency-Key,omitempty"`
+}
+
+// AffiliatesDecideJSONBodyAction defines parameters for AffiliatesDecide.
+type AffiliatesDecideJSONBodyAction string
+
 // CheckoutsCreateParams defines parameters for CheckoutsCreate.
 type CheckoutsCreateParams struct {
 	// IdempotencyKey Client-supplied key for safe retries. The first response for a key is stored and replayed verbatim on any retry with the same key.
@@ -3513,6 +3984,21 @@ type CustomersCreate201JSONResponseBody struct {
 	// EnrollmentId The customer on this product: the `enrollmentId` of the wallet operations and `usage_get`.
 	EnrollmentId string `json:"enrollmentId"`
 	ExternalId   string `json:"externalId"`
+}
+
+// CustomersCreateLeadJSONBody defines parameters for CustomersCreateLead.
+type CustomersCreateLeadJSONBody struct {
+	Country    *string `json:"country,omitempty"`
+	Email      *string `json:"email,omitempty"`
+	ExternalId string  `json:"externalId"`
+	Name       *string `json:"name,omitempty"`
+	Phone      *string `json:"phone,omitempty"`
+}
+
+// CustomersCreateLeadParams defines parameters for CustomersCreateLead.
+type CustomersCreateLeadParams struct {
+	// IdempotencyKey Client-supplied key for safe retries. The first response for a key is stored and replayed verbatim on any retry with the same key.
+	IdempotencyKey *IdempotencyKey `json:"Idempotency-Key,omitempty"`
 }
 
 // CustomersGetWalletParams defines parameters for CustomersGetWallet.
@@ -3892,6 +4378,23 @@ type LicensesValidate422JSONResponseBody_Meta struct {
 	StoreId      string  `json:"store_id"`
 }
 
+// LinksCreateJSONBody defines parameters for LinksCreate.
+type LinksCreateJSONBody struct {
+	CancelUrl *string `json:"cancelUrl,omitempty"`
+	OptionId  *string `json:"optionId,omitempty"`
+
+	// ProductId A product's id. Starts with `prod_`; the rest is 22 base62 characters. A bare UUID is still accepted as input while clients move over.
+	ProductId        ProductId `json:"productId"`
+	ProductVersionId *string   `json:"productVersionId,omitempty"`
+	SuccessUrl       *string   `json:"successUrl,omitempty"`
+}
+
+// LinksCreateParams defines parameters for LinksCreate.
+type LinksCreateParams struct {
+	// IdempotencyKey Client-supplied key for safe retries. The first response for a key is stored and replayed verbatim on any retry with the same key.
+	IdempotencyKey *IdempotencyKey `json:"Idempotency-Key,omitempty"`
+}
+
 // LinksGetDraftParams defines parameters for LinksGetDraft.
 type LinksGetDraftParams struct {
 	// Hash The `draftHash` you hold. A different current hash answers 412.
@@ -3964,6 +4467,12 @@ type PaymentsListParamsStatus string
 
 // PaymentsListParamsMethod defines parameters for PaymentsList.
 type PaymentsListParamsMethod string
+
+// PaymentsSummarizeParams defines parameters for PaymentsSummarize.
+type PaymentsSummarizeParams struct {
+	From *string `form:"from,omitempty" json:"from,omitempty"`
+	To   *string `form:"to,omitempty" json:"to,omitempty"`
+}
 
 // ProductsGetDraftParams defines parameters for ProductsGetDraft.
 type ProductsGetDraftParams struct {
@@ -4092,6 +4601,15 @@ type WebhooksSubscribeParams struct {
 	IdempotencyKey *IdempotencyKey `json:"Idempotency-Key,omitempty"`
 }
 
+// AffiliatesSetProgramJSONRequestBody defines body for AffiliatesSetProgram for application/json ContentType.
+type AffiliatesSetProgramJSONRequestBody = AffiliateProgram
+
+// AffiliatesSetCommissionJSONRequestBody defines body for AffiliatesSetCommission for application/json ContentType.
+type AffiliatesSetCommissionJSONRequestBody AffiliatesSetCommissionJSONBody
+
+// AffiliatesDecideJSONRequestBody defines body for AffiliatesDecide for application/json ContentType.
+type AffiliatesDecideJSONRequestBody AffiliatesDecideJSONBody
+
 // CheckoutsCreateJSONRequestBody defines body for CheckoutsCreate for application/json ContentType.
 type CheckoutsCreateJSONRequestBody = CheckoutCreateRequest
 
@@ -4109,6 +4627,9 @@ type CustomerSessionsRevokeJSONRequestBody CustomerSessionsRevokeJSONBody
 
 // CustomersCreateJSONRequestBody defines body for CustomersCreate for application/json ContentType.
 type CustomersCreateJSONRequestBody CustomersCreateJSONBody
+
+// CustomersCreateLeadJSONRequestBody defines body for CustomersCreateLead for application/json ContentType.
+type CustomersCreateLeadJSONRequestBody CustomersCreateLeadJSONBody
 
 // CustomersCreditWalletJSONRequestBody defines body for CustomersCreditWallet for application/json ContentType.
 type CustomersCreditWalletJSONRequestBody = WalletMutationRequest
@@ -4130,6 +4651,9 @@ type LicensesValidateJSONRequestBody = LicenseValidateRequest
 
 // LicensesValidateFormdataRequestBody defines body for LicensesValidate for application/x-www-form-urlencoded ContentType.
 type LicensesValidateFormdataRequestBody = LicenseValidateRequest
+
+// LinksCreateJSONRequestBody defines body for LinksCreate for application/json ContentType.
+type LinksCreateJSONRequestBody LinksCreateJSONBody
 
 // LinksSaveDraftJSONRequestBody defines body for LinksSaveDraft for application/json ContentType.
 type LinksSaveDraftJSONRequestBody = SaveLinkDraftRequest
@@ -4154,6 +4678,139 @@ type UsageRecordJSONRequestBody = FacadeUsageEvent
 
 // WebhooksSubscribeJSONRequestBody defines body for WebhooksSubscribe for application/json ContentType.
 type WebhooksSubscribeJSONRequestBody = WebhookSubscribeRequest
+
+// Getter for additional properties for PaymentLinkCreated. Returns the specified
+// element and whether it was found
+func (a PaymentLinkCreated) Get(fieldName string) (value interface{}, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for PaymentLinkCreated
+func (a *PaymentLinkCreated) Set(fieldName string, value interface{}) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]interface{})
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for PaymentLinkCreated to handle AdditionalProperties
+func (a *PaymentLinkCreated) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["active"]; found {
+		err = json.Unmarshal(raw, &a.Active)
+		if err != nil {
+			return fmt.Errorf("error reading 'active': %w", err)
+		}
+		delete(object, "active")
+	}
+
+	if raw, found := object["createdAt"]; found {
+		err = json.Unmarshal(raw, &a.CreatedAt)
+		if err != nil {
+			return fmt.Errorf("error reading 'createdAt': %w", err)
+		}
+		delete(object, "createdAt")
+	}
+
+	if raw, found := object["id"]; found {
+		err = json.Unmarshal(raw, &a.Id)
+		if err != nil {
+			return fmt.Errorf("error reading 'id': %w", err)
+		}
+		delete(object, "id")
+	}
+
+	if raw, found := object["productId"]; found {
+		err = json.Unmarshal(raw, &a.ProductId)
+		if err != nil {
+			return fmt.Errorf("error reading 'productId': %w", err)
+		}
+		delete(object, "productId")
+	}
+
+	if raw, found := object["token"]; found {
+		err = json.Unmarshal(raw, &a.Token)
+		if err != nil {
+			return fmt.Errorf("error reading 'token': %w", err)
+		}
+		delete(object, "token")
+	}
+
+	if raw, found := object["url"]; found {
+		err = json.Unmarshal(raw, &a.Url)
+		if err != nil {
+			return fmt.Errorf("error reading 'url': %w", err)
+		}
+		delete(object, "url")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]interface{})
+		for fieldName, fieldBuf := range object {
+			var fieldVal interface{}
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for PaymentLinkCreated to handle AdditionalProperties
+func (a PaymentLinkCreated) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	object["active"], err = json.Marshal(a.Active)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'active': %w", err)
+	}
+
+	object["createdAt"], err = json.Marshal(a.CreatedAt)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'createdAt': %w", err)
+	}
+
+	object["id"], err = json.Marshal(a.Id)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'id': %w", err)
+	}
+
+	object["productId"], err = json.Marshal(a.ProductId)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'productId': %w", err)
+	}
+
+	object["token"], err = json.Marshal(a.Token)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'token': %w", err)
+	}
+
+	if a.Url != nil {
+		object["url"], err = json.Marshal(a.Url)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'url': %w", err)
+		}
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
 
 // AsFacadeUsageEvent0 returns the union data inside the FacadeUsageEvent as a FacadeUsageEvent0
 func (t FacadeUsageEvent) AsFacadeUsageEvent0() (FacadeUsageEvent0, error) {
