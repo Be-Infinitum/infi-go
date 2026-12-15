@@ -27,12 +27,20 @@ tags:
   - name: checkouts
     description: Public API (facade) checkout per buyer, the invoice of a product with its hosted pay page.
   - name: subscriptions
-    description: Public API (facade) subscriptions, read and changed by the merchant's server (preview subscriptions_api).
+    description: Public API (facade) subscriptions, read and changed by the merchant's server.
   - name: webhooks
     description: Public API (facade) webhook endpoints, subscribed in one call.
+  - name: affiliates
+    description: Public API (facade) affiliate program of the business and the programs it promotes, with their commissions.
+  - name: catalog
+    description: Public API (facade) catalog read, the products with their price options and the payment links.
+  - name: payouts
+    description: Public API (facade) payout status, what the business is owed and its latest payouts.
+  - name: receiving
+    description: Public API (facade) business registration status, which opens live sales and payouts.
   - name: licenses
     description: >
-      The license API a merchant's app calls (ADR 0078), shaped like Lemon Squeezy's: activate, validate and deactivate a license key. Form-encoded or JSON bodies, snake_case fields. Accepts a publishable key (`pk_`, scope `licenses:write`) so it can ship inside a desktop app; only an `sk_` gets the buyer's name and e-mail back. No Idempotency-Key. In preview (ADR 0077).
+      The license API a merchant's app calls (ADR 0078), shaped like Lemon Squeezy's: activate, validate and deactivate a license key. Form-encoded or JSON bodies, snake_case fields. Accepts a publishable key (`pk_`, scope `licenses:write`) so it can ship inside a desktop app; only an `sk_` gets the buyer's name and e-mail back. No Idempotency-Key.
 
 paths:
   /v1/payments:
@@ -93,6 +101,421 @@ paths:
         "401": {$ref: "#/components/responses/Unauthorized"}
         "403": {$ref: "#/components/responses/Forbidden"}
         "404": {$ref: "#/components/responses/NotFound"}
+        "429": {$ref: "#/components/responses/RateLimited"}
+  /v1/payments/summary:
+    get:
+      tags: [payments]
+      summary: Sum up sales in a period
+      operationId: payments_summarize
+      x-infi-facade: true
+      x-infi-scope: payments:read
+      description: >
+        Per currency: how many sales, what buyers paid, the tax inside it, Infi's fee, the net (`held` is the part waiting for something before it accrues) and what was refunded. `from` and `to` are UTC dates (`YYYY-MM-DD`), `to` excluded. Without them it is the last 30 days; at most 366 days. Behind the `v1_mcp_parity` preview.
+
+      parameters:
+        - name: from
+          in: query
+          required: false
+          schema: {type: string, format: date}
+        - name: to
+          in: query
+          required: false
+          schema: {type: string, format: date}
+      responses:
+        "200":
+          description: The sales of the period, per currency
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/SalesSummary"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "422": {$ref: "#/components/responses/ValidationFailed"}
+        "429": {$ref: "#/components/responses/RateLimited"}
+  /v1/catalog:
+    get:
+      tags: [catalog]
+      summary: Read the catalog
+      operationId: catalog_read
+      x-infi-facade: true
+      x-infi-scope: config:read
+      description: >
+        The business's products with their price options (the first 100; `productsHasMore` says when there are more) and its payment links. Behind the `v1_mcp_parity` preview.
+
+      responses:
+        "200":
+          description: The catalog as it stands
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/CatalogRead"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "429": {$ref: "#/components/responses/RateLimited"}
+  /v1/payouts:
+    get:
+      tags: [payouts]
+      summary: Read what the business is owed and its latest payouts
+      operationId: payouts_status
+      x-infi-facade: true
+      x-infi-scope: account:admin
+      description: >
+        Per currency: available, pending, review, held, processing, paid, reserve and receivable, with the latest payouts. Behind the `v1_mcp_parity` preview.
+
+      responses:
+        "200":
+          description: Balances per currency and the latest payouts
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/PayoutStatus"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "429": {$ref: "#/components/responses/RateLimited"}
+  /v1/receiving:
+    get:
+      tags: [receiving]
+      summary: Read where the business registration stands
+      operationId: receiving_status
+      x-infi-facade: true
+      x-infi-scope: account:admin
+      description: >
+        Live sales and payouts open when Infi approves the registration. Behind the `v1_mcp_parity` preview.
+
+      responses:
+        "200":
+          description: The registration status
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/ReceivingStatus"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "429": {$ref: "#/components/responses/RateLimited"}
+  /v1/links:
+    post:
+      tags: [links]
+      summary: Create a reusable checkout link for a product
+      operationId: links_create
+      x-infi-facade: true
+      x-infi-scope: links:write
+      description: >
+        A link anyone holding it can buy through: pinned to a published version (`productVersionId`), following a price option (`optionId`), or on the default version. Never both a version and an option. For one known buyer use `checkouts_create`. Behind the `v1_mcp_parity` preview.
+
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [productId]
+              properties:
+                productId: {$ref: "#/components/schemas/ProductId"}
+                productVersionId: {type: string, format: uuid}
+                optionId: {type: string, format: uuid}
+                successUrl: {type: [string, "null"]}
+                cancelUrl: {type: [string, "null"]}
+      responses:
+        "201":
+          description: The link
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/PaymentLinkCreated"}
+        "400": {$ref: "#/components/responses/BadRequest"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "422": {$ref: "#/components/responses/ValidationFailed"}
+        "429": {$ref: "#/components/responses/RateLimited"}
+  /v1/customers/leads:
+    post:
+      tags: [customers]
+      summary: Create a customer without a product
+      operationId: customers_create_lead
+      x-infi-facade: true
+      x-infi-scope: customers:write
+      description: >
+        A customer with no purchase, invoice or enrollment: a lead. The same `externalId` is the same customer. To enroll a customer on a product use `customers_create`. Behind the `v1_mcp_parity` preview.
+
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [externalId]
+              properties:
+                externalId: {type: string, minLength: 1}
+                name: {type: [string, "null"]}
+                email: {type: [string, "null"]}
+                phone: {type: [string, "null"]}
+                country: {type: [string, "null"]}
+      responses:
+        "201":
+          description: The customer
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Customer"}
+        "400": {$ref: "#/components/responses/BadRequest"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "422": {$ref: "#/components/responses/ValidationFailed"}
+        "429": {$ref: "#/components/responses/RateLimited"}
+  /v1/affiliates/program:
+    get:
+      tags: [affiliates]
+      summary: Read the affiliate program
+      operationId: affiliates_get_program
+      x-infi-facade: true
+      x-infi-scope: billing:read
+      description: >
+        Whether the program is open, the default commission, the per-product rates, the cookie window, auto or manual approval and whether renewals earn. Behind the `v1_mcp_parity` preview.
+
+      responses:
+        "200":
+          description: The program
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/AffiliateProgram"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "422": {$ref: "#/components/responses/ValidationFailed"}
+        "429": {$ref: "#/components/responses/RateLimited"}
+    put:
+      tags: [affiliates]
+      summary: Replace the affiliate program
+      operationId: affiliates_set_program
+      x-infi-facade: true
+      x-infi-scope: billing:write
+      description: >
+        `enabled` opens it: other Infi businesses may apply and `?aff=` links count. Behind the `v1_mcp_parity` preview.
+
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/AffiliateProgram"}
+      responses:
+        "200":
+          description: The program as stored
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/AffiliateProgram"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "422": {$ref: "#/components/responses/ValidationFailed"}
+        "429": {$ref: "#/components/responses/RateLimited"}
+  /v1/affiliates:
+    get:
+      tags: [affiliates]
+      summary: List affiliates
+      operationId: affiliates_list
+      x-infi-facade: true
+      x-infi-scope: billing:read
+      description: >
+        Newest first, with code, status, rate, clicks and referred sales, and how many are in each status. Behind the `v1_mcp_parity` preview.
+
+      parameters:
+        - {name: status, in: query, schema: {$ref: "#/components/schemas/AffiliateStatus"}}
+      responses:
+        "200":
+          description: The affiliates
+          content:
+            application/json:
+              schema: {type: object, required: [affiliates, counts], properties: {affiliates: {type: array, items: {$ref: "#/components/schemas/StoreAffiliate"}}, counts: {type: object, additionalProperties: {type: integer}}}}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "422": {$ref: "#/components/responses/ValidationFailed"}
+        "429": {$ref: "#/components/responses/RateLimited"}
+  /v1/affiliates/commissions:
+    get:
+      tags: [affiliates]
+      summary: List what sales paid affiliates
+      operationId: affiliates_list_commissions
+      x-infi-facade: true
+      x-infi-scope: billing:read
+      description: >
+        One row per sale, newest first, with totals per currency. `affiliateId` narrows it to one affiliate. Behind the `v1_mcp_parity` preview.
+
+      parameters:
+        - {name: affiliateId, in: query, schema: {type: string, format: uuid}}
+      responses:
+        "200":
+          description: The commissions
+          content:
+            application/json:
+              schema: {type: object, required: [commissions, totals], properties: {commissions: {type: array, items: {$ref: "#/components/schemas/AffiliateCommissionLine"}}, totals: {type: array, items: {$ref: "#/components/schemas/AffiliateCommissionTotal"}}}}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "422": {$ref: "#/components/responses/ValidationFailed"}
+        "429": {$ref: "#/components/responses/RateLimited"}
+  /v1/affiliates/{affiliateId}:
+    parameters:
+      - name: affiliateId
+        in: path
+        required: true
+        schema: {type: string, format: uuid}
+    get:
+      tags: [affiliates]
+      summary: Get an affiliate
+      operationId: affiliates_get
+      x-infi-facade: true
+      x-infi-scope: billing:read
+      description: >
+        One affiliate of the business and the paid orders their links brought, latest first. Behind the `v1_mcp_parity` preview.
+
+      responses:
+        "200":
+          description: The affiliate
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/AffiliateDetail"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "422": {$ref: "#/components/responses/ValidationFailed"}
+        "429": {$ref: "#/components/responses/RateLimited"}
+  /v1/affiliates/{affiliateId}/decision:
+    parameters:
+      - name: affiliateId
+        in: path
+        required: true
+        schema: {type: string, format: uuid}
+    post:
+      tags: [affiliates]
+      summary: Decide on an affiliate
+      operationId: affiliates_decide
+      x-infi-facade: true
+      x-infi-scope: billing:write
+      description: >
+        `approve` makes a pending, rejected or disabled affiliate active; `reject` refuses a pending application; `disable` stops an active one earning. Behind the `v1_mcp_parity` preview.
+
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, required: [action], properties: {action: {type: string, enum: [approve, reject, disable]}}}
+      responses:
+        "200":
+          description: The affiliate
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/StoreAffiliate"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "422": {$ref: "#/components/responses/ValidationFailed"}
+        "429": {$ref: "#/components/responses/RateLimited"}
+  /v1/affiliates/{affiliateId}/commission:
+    parameters:
+      - name: affiliateId
+        in: path
+        required: true
+        schema: {type: string, format: uuid}
+    put:
+      tags: [affiliates]
+      summary: Set an affiliate's own rate
+      operationId: affiliates_set_commission
+      x-infi-facade: true
+      x-infi-scope: billing:write
+      description: >
+        Gives one affiliate their own rate instead of the program's, or `null` to return them to the program's. Behind the `v1_mcp_parity` preview.
+
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, required: [commission], properties: {commission: {oneOf: [{$ref: "#/components/schemas/AffiliateCommission"}, {type: "null"}]}}}
+      responses:
+        "200":
+          description: The affiliate
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/StoreAffiliate"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "422": {$ref: "#/components/responses/ValidationFailed"}
+        "429": {$ref: "#/components/responses/RateLimited"}
+  /v1/affiliate-programs:
+    get:
+      tags: [affiliates]
+      summary: List the programs this business promotes
+      operationId: affiliates_list_programs
+      x-infi-facade: true
+      x-infi-scope: billing:read
+      description: >
+        The other businesses' programs this business joined as an affiliate, with its links to share. Behind the `v1_mcp_parity` preview.
+
+      responses:
+        "200":
+          description: The memberships
+          content:
+            application/json:
+              schema: {type: object, required: [programs], properties: {programs: {type: array, items: {$ref: "#/components/schemas/AffiliateMembership"}}}}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "422": {$ref: "#/components/responses/ValidationFailed"}
+        "429": {$ref: "#/components/responses/RateLimited"}
+  /v1/affiliate-programs/commissions:
+    get:
+      tags: [affiliates]
+      summary: List commissions earned as an affiliate
+      operationId: affiliates_list_earned_commissions
+      x-infi-facade: true
+      x-infi-scope: billing:read
+      description: >
+        Newest first, with totals per currency. They are paid in this business's own payouts. Behind the `v1_mcp_parity` preview.
+
+      responses:
+        "200":
+          description: The commissions
+          content:
+            application/json:
+              schema: {type: object, required: [commissions, totals], properties: {commissions: {type: array, items: {$ref: "#/components/schemas/AffiliateCommissionLine"}}, totals: {type: array, items: {$ref: "#/components/schemas/AffiliateCommissionTotal"}}}}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "422": {$ref: "#/components/responses/ValidationFailed"}
+        "429": {$ref: "#/components/responses/RateLimited"}
+  /v1/affiliate-programs/{slug}/apply:
+    parameters:
+      - name: slug
+        in: path
+        required: true
+        schema: {type: string}
+    post:
+      tags: [affiliates]
+      summary: Apply to another business's affiliate program
+      operationId: affiliates_apply
+      x-infi-facade: true
+      x-infi-scope: billing:write
+      description: >
+        By the store slug. With auto approval the business is active at once and gets its links; with manual approval it waits for the store. Applying again returns the same membership. Behind the `v1_mcp_parity` preview.
+
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      responses:
+        "200":
+          description: The membership
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/AffiliateMembership"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "422": {$ref: "#/components/responses/ValidationFailed"}
         "429": {$ref: "#/components/responses/RateLimited"}
   /v1/usage:
     get:
@@ -678,7 +1101,7 @@ paths:
       x-infi-facade: true
       x-infi-scope: subscriptions:read
       description: >
-        The account's subscriptions, newest first, each with its payer, price option, amount and the period in course. Waits behind the `subscriptions_api` preview: an account without it answers 404 `subscriptions_api_not_available`.
+        The account's subscriptions, newest first, each with its payer, price option, amount and the period in course.
 
       parameters:
         - name: status
@@ -811,7 +1234,7 @@ paths:
       x-infi-facade: true
       x-infi-scope: subscriptions:write
       description: >
-        Schedules the move to another price option of the same product at the next billing boundary, shown as `scheduledChange`; nothing is charged or prorated now, and the renewal bills the new option. Choosing the current option withdraws a scheduled move. The option must be recurring, in the same currency and cycle, and not dearer in anything it charges (base price, each meter's price, consumption rates, committed minimum; a new meter or different tiers count as dearer): a price increase needs the buyer's notice and answers 409 `price_increase_needs_notice`. A subscription billed in advance with usage answers 409 `option_change_metered_in_advance`. A subscription on a plan answers 409 `subscription_on_plan`. A change is never written over another: while another version is scheduled (a move, or an amendment the buyer was told of) any other option answers 409 `option_change_already_scheduled`, and asking for the same option again answers the subscription as it stands. The current option withdraws only a change that raises nothing; an announced price increase is withdrawn by canceling the amendment.
+        Schedules the move to another price option of the same product at the next billing boundary, shown as `scheduledChange`; nothing is charged or prorated now, and the renewal bills the new option. Choosing the current option withdraws a scheduled move. The option must be recurring, in the same currency and cycle, and not dearer in anything it charges (base price, each meter's price, consumption rates, committed minimum; a new meter or different tiers count as dearer): a price increase needs the buyer's notice and answers 409 `price_increase_needs_notice`. A subscription billed in advance with usage answers 409 `option_change_metered_in_advance`. A subscription on a plan answers 409 `subscription_on_plan`. A change is never written over another: while another move is scheduled any other option answers 409 `option_change_already_scheduled`, and asking for the same option again answers the subscription as it stands.
 
       parameters:
         - $ref: "#/components/parameters/IdempotencyKey"
@@ -1068,7 +1491,7 @@ paths:
       x-infi-scope: licenses:write
       operationId: licenses_validate
       description: >
-        200 with `valid: true` for a live key; 200 with `valid: false` and the reason for a disabled (refunded, charged back, revoked) or expired key; 404 for an unknown key or instance. An imported key answers for the instance ids Lemon Squeezy gave its app while it still holds imported activations. Writes nothing.
+        200 with `valid: true` for a live key; 200 with `valid: false` and the reason for a disabled (refunded, charged back, revoked) or expired key; 404 for an unknown key or instance. Writes nothing.
 
       requestBody:
         required: true
@@ -1091,7 +1514,7 @@ paths:
       x-infi-scope: licenses:write
       operationId: licenses_deactivate
       description: >
-        Idempotent by state: an instance already deactivated answers the same. On an imported key, an instance id Infi never issued frees one of the activations made on Lemon Squeezy.
+        Idempotent by state: an instance already deactivated answers the same.
 
       requestBody:
         required: true
@@ -1590,12 +2013,12 @@ components:
         validityDays: {type: integer, minimum: 1, maximum: 36500, description: Required for `days`}
     License:
       type: object
-      required: [id, key, status, source, productName, activationLimit, activationUsage, importedActivations, validity, createdAt, instances]
+      required: [id, key, status, source, productName, activationLimit, activationUsage, validity, createdAt, instances]
       properties:
         id: {type: string, format: uuid}
         key: {type: string, description: The license key itself; shown to its merchant and its buyer only}
         status: {type: string, enum: [inactive, active, expired, disabled]}
-        source: {type: string, enum: [purchase, import]}
+        source: {type: string, enum: [purchase]}
         productId: {$ref: '#/components/schemas/ProductId'}
         productName: {type: string}
         orderId: {type: string, example: inv_…}
@@ -1604,8 +2027,7 @@ components:
         customerEmail: {type: string}
         customerName: {type: string}
         activationLimit: {type: integer, nullable: true}
-        activationUsage: {type: integer, description: Live instances plus the activations imported from Lemon Squeezy}
-        importedActivations: {type: integer}
+        activationUsage: {type: integer, description: Live instances}
         validity: {type: string, enum: [lifetime, days, subscription]}
         expiresAt: {type: string, format: date-time}
         revokedAt: {type: string, format: date-time}
@@ -1666,6 +2088,23 @@ components:
         effectiveCommission: {$ref: "#/components/schemas/AffiliateCommission"}
         clicks: {type: integer}
         referrals: {type: integer}
+        appliedAt: {type: string, format: date-time}
+        decidedAt: {type: string, format: date-time}
+    AffiliateDetail:
+      type: object
+      description: One affiliate and the paid orders their links brought. `referrals` is the list of orders, not the count StoreAffiliate carries.
+      required: [id, status, code, name, slug, commission, effectiveCommission, clicks, referrals, appliedAt]
+      properties:
+        id: {type: string, format: uuid}
+        status: {$ref: "#/components/schemas/AffiliateStatus"}
+        code: {type: string, description: "The ?aff= value"}
+        name: {type: string}
+        slug: {type: string}
+        email: {type: string}
+        commission: {allOf: [{$ref: "#/components/schemas/AffiliateCommission"}], nullable: true, description: The affiliate's own rate; null follows the program's}
+        effectiveCommission: {$ref: "#/components/schemas/AffiliateCommission"}
+        clicks: {type: integer}
+        referrals: {type: array, items: {$ref: "#/components/schemas/AffiliateReferral"}}
         appliedAt: {type: string, format: date-time}
         decidedAt: {type: string, format: date-time}
     AffiliateCommissionLine:
@@ -1800,16 +2239,6 @@ components:
             customer_id: {type: string}
             customer_name: {type: string, description: Only for an sk_}
             customer_email: {type: string, description: Only for an sk_}
-    CompanyConfigReceipt:
-      type: object
-      required: [docHash, slug, sourceRevisionId, issuedAt, keyId, signature]
-      properties:
-        docHash: {type: string}
-        slug: {type: string}
-        sourceRevisionId: {type: string, example: crev_4Zc1nR2s6x8k0QwErTyUiO}
-        issuedAt: {type: string, format: date-time}
-        keyId: {type: string}
-        signature: {type: string, description: "base64 Ed25519 over infi-config-promotion/v1, docHash, slug, sourceRevisionId, issuedAt (RFC 3339), newline-separated"}
     CompanyConfigActor:
       type: object
       required: [kind, id]
@@ -1829,7 +2258,6 @@ components:
         author: {$ref: "#/components/schemas/CompanyConfigActor"}
         decidedBy: {$ref: "#/components/schemas/CompanyConfigActor"}
         baseRevisionId: {type: string}
-        promotion: {$ref: "#/components/schemas/CompanyConfigReceipt"}
         createdAt: {type: string, format: date-time}
         decidedAt: {type: string, format: date-time}
     CompanyConfigRevisionDetail:
@@ -2330,9 +2758,9 @@ components:
         withdrawalWaiver: {$ref: "#/components/schemas/WithdrawalWaiver"}
         unavailableReason:
           type: string
-          enum: [product_not_available, buyer_country_required, buyer_country_sanctioned, supplier_country_required, collection_unavailable, country_mismatch, invoice_not_payable, usage_needs_billing_cycle, usage_not_sold_by_link]
+          enum: [product_not_available, buyer_country_required, buyer_country_sanctioned, supplier_country_required, collection_unavailable, country_mismatch, invoice_not_payable, usage_needs_billing_cycle]
           description: >
-            Why this purchase cannot currently accept payment. Missing buyer country allows collecting contact first. Supplier country can also be missing, or the product may still require UK approval (ADR 0026). `buyer_country_sanctioned`: the declared buyer country is under comprehensive sanctions (product policy P.3); paying is refused with a 422 of the same code. `usage_needs_billing_cycle`: a usage option with no billing cycle, which a link cannot sell. `usage_not_sold_by_link`: a usage option on an account that does not sell usage by link (preview `usage_links`). Every sale is the UK Ltd's (ADR 0072).
+            Why this purchase cannot currently accept payment. Missing buyer country allows collecting contact first. Supplier country can also be missing, or the product may still require UK approval (ADR 0026). `buyer_country_sanctioned`: the declared buyer country is under comprehensive sanctions (product policy P.3); paying is refused with a 422 of the same code. `usage_needs_billing_cycle`: a usage option with no billing cycle, which a link cannot sell. Every sale is the UK Ltd's (ADR 0072).
 
         acceptsPayments:
           type: boolean
@@ -2355,15 +2783,10 @@ components:
             version: {type: string}
             text: {type: string}
         remember: {$ref: "#/components/schemas/CheckoutRememberOffer"}
-        bankTransfer:
-          $ref: "#/components/schemas/BankTransferInstructions"
+        moonpay:
+          $ref: "#/components/schemas/MoonPayCheckout"
           description: >
-            The invoice's open bank transfer, so a reloaded page shows where to send the money again. Absent when there is none.
-
-        crypto:
-          $ref: "#/components/schemas/CryptoInstructions"
-          description: >
-            The invoice's open crypto payment, so a reloaded page shows where to send it again. Absent when there is none.
+            The invoice's open MoonPay charge, so a reloaded page mounts the same widget. Absent when there is none.
 
     InvoicePurchase:
       description: Country and quote state for this purchase, independent of the customer profile.
@@ -2471,113 +2894,6 @@ components:
               action: {type: string}
               source: {type: string}
               time: {type: string}
-    ClaimableTenantCreateResponse:
-      type: object
-      required: [id, status, tenantSlug, productId, apiKeySecret, publishableKey, accountName, claimUrl, expiresAt]
-      properties:
-        id: {type: string, format: uuid}
-        status: {type: string, enum: [UNCLAIMED, CLAIMED]}
-        tenantSlug: {type: string}
-        accountName: {type: string}
-        productId:
-          $ref: '#/components/schemas/ProductId'
-          description: >
-            Without `intent`, the seeded "App usage" product: draft version 1, no key, no price. With a sellable `intent`, a published product whose checkout link is `paymentLinkUrl`.
-
-        intent:
-          type: string
-          enum: [one-time, crm, usage-saas, prepaid-ai-chat]
-          description: Present when the request named a sellable intent.
-        pricingModel:
-          type: string
-          enum: [one_time, subscription, usage, prepaid]
-          description: How the published product charges. Present with `paymentLinkUrl`.
-        billingCycle:
-          type: string
-          enum: [weekly, monthly, annual]
-          description: Present for `crm` (subscription) and `prepaid-ai-chat`.
-        paymentLinkUrl:
-          type: string
-          format: uri
-          description: >
-            Hosted checkout for the published product. Present when `intent` is one of the sellable values. Opening it shows the offer. It does not collect a payment.
-
-        amount:
-          type: string
-          description: >
-            Sample offer amount, present with `paymentLinkUrl`. A flat fee, or the per-request rate for `usage-saas`. Not a price of Infi.
-
-        currency:
-          type: string
-          description: Currency of `amount`. Present with `paymentLinkUrl`.
-        secretsUrl:
-          type: string
-          format: uri
-          description: >
-            Page that shows `INFI_SECRET_KEY` and the other sandbox env values once, when the person asks, then forgets them. Opening the URL does not reveal the keys. Hand this to a person. Do not put the secret in chat or email. The link lasts 24 hours. Asking again, letting it expire, or claiming the account first shows nothing. `apiKeySecret` is still on this response so an agent can write the server env without burning the page.
-
-        apiKeySecret:
-          type: string
-          description: "`sk_test_*`, returned once and never again."
-        publishableKey:
-          type: string
-          description: >
-            An Infi `pk_test_` key, returned and RESERVED: **no route accepts it today.** Secret-key authentication rejects the `pk_` prefix outright, and nothing is mounted that takes one, so it authorizes nothing anywhere in this API. Never a payment-provider key.
-
-            The embedded checkout needs no key at all — the `plink_` payment-link token is the capability. Do not build against this field yet.
-
-        claimUrl:
-          type: string
-          format: uri
-          description: >
-            `{PULSE_APP_BASE_URL}/claim/{id}` — `https://app-sandbox.beinfi.com/claim/{id}` on the deployed sandbox.
-
-        expiresAt:
-          type: string
-          format: date-time
-          description: >
-            When an unclaimed tenant is reclaimed and its `sk_test_` key revoked. 30 days out: claiming means signing in, which means leaving the editor, which is the one thing this door promises the developer they will not have to do — so the window has to outlive an absence (ADR 0056). The welcome email includes this deadline (ADR 0059).
-
-    ClaimableTenantPublicView:
-      type: object
-      required: [id, status, tenantSlug, ref, expiresAt]
-      properties:
-        id: {type: string, format: uuid}
-        status: {type: string, enum: [UNCLAIMED, CLAIMED]}
-        tenantSlug: {type: string}
-        accountName: {type: string}
-        productId: {$ref: '#/components/schemas/ProductId'}
-        ref: {type: string, enum: [lovable, mcp, cursor, cli]}
-        expiresAt: {type: string, format: date-time}
-        claimedAt: {type: string, format: date-time}
-    ClaimTenantRequest:
-      type: object
-      description: >
-        The claim flow's naming step. Both fields are optional and independent: a name alone derives the slug from it, a slug alone leaves the name as provisioned, neither leaves both alone.
-
-      properties:
-        accountName:
-          type: string
-          description: Display name for the account, replacing `New app`.
-        slug:
-          type: string
-          description: >
-            Lowercase alphanumeric words separated by single hyphens. Derived from `accountName` when omitted. Unique across the deployment — a slug already in use answers 409.
-
-          pattern: "^[a-z0-9]+(?:-[a-z0-9]+)*$"
-    ClaimTenantResponse:
-      type: object
-      required: [tenantSlug, tenantId, onboardingStep]
-      properties:
-        tenantSlug: {type: string}
-        tenantId: {$ref: '#/components/schemas/AccountId'}
-        productId: {$ref: '#/components/schemas/ProductId'}
-        onboardingStep:
-          type: string
-          description: >
-            Same vocabulary as session sync, and the two must agree. A claimed tenant is named, so this is `complete`. Untyped until now, which is how it went on emitting `integrate` after that step was deleted.
-
-          enum: [account, complete]
     # --- Error envelopes -------------------------------------------------
     # There are TWO shapes on the wire, and a client must handle both.
     #
@@ -3012,7 +3328,7 @@ components:
         commitmentAmount:
           type: [string, "null"]
           description: >
-            The least a usage or subscription option bills per period (#432), behind the `minimum_commitment` preview (403 `minimum_commitment_unavailable` without it). Usage that bills less is topped up by one `commitment` line; nothing rolls over. On an edit, absent keeps it and "" or "0" removes it.
+            The least a usage or subscription option bills per period (#432). Usage that bills less is topped up by one `commitment` line; nothing rolls over. On an edit, absent keeps it and "" or "0" removes it.
 
     PriceOptionList:
       type: object
@@ -3135,8 +3451,6 @@ components:
         - subscription.cancel_unscheduled
         - subscription.canceled
         - subscription.past_due
-        - subscription.price_change_scheduled
-        - subscription.price_change_canceled
         - refund_request.created
         - payment.duplicate_detected
         - payment.duplicate_refunded
@@ -3196,7 +3510,7 @@ components:
         customerId:
           type: string
           format: uuid
-          description: "Product enrollment billed. Absent on ad-hoc invoices."
+          description: "Product enrollment billed."
         payerId:
           $ref: '#/components/schemas/CustomerId'
           description: "Tenant-level customer. Absent on subscription invoices."
@@ -3224,7 +3538,7 @@ components:
         customerId:
           type: string
           format: uuid
-          description: "Product enrollment billed. Absent on ad-hoc invoices."
+          description: "Product enrollment billed."
         payerId:
           $ref: '#/components/schemas/CustomerId'
           description: "Tenant-level customer. Absent on subscription invoices."
@@ -3284,7 +3598,7 @@ components:
           type: [string, "null"]
           format: date-time
           description: >
-            Credit only, behind the `expiring_credits` preview (#432; 403 `expiring_credits_unavailable` without it). A future instant after which what is left of this grant is taken off the balance by the worker. Debits spend the soonest-expiring credit first.
+            Credit only (#432). A future instant after which what is left of this grant is taken off the balance by the worker. Debits spend the soonest-expiring credit first.
 
     ExpiringCredit:
       type: object
@@ -3298,93 +3612,6 @@ components:
       required: [expiring]
       properties:
         expiring: {type: array, items: {$ref: "#/components/schemas/ExpiringCredit"}}
-    ServiceUseRequest:
-      type: object
-      additionalProperties: false
-      required: [commandId, meter, quantity, note]
-      properties:
-        commandId: {type: string, format: uuid}
-        meter: {type: string}
-        quantity: {type: string, pattern: '^[0-9]+(\.[0-9]{1,8})?$'}
-        note: {type: string}
-    ServiceUseCorrectionRequest:
-      type: object
-      additionalProperties: false
-      required: [commandId, reason]
-      properties:
-        commandId: {type: string, format: uuid}
-        reason: {type: string, minLength: 1}
-    ServiceUseActor:
-      type: object
-      required: [type, id, label]
-      properties:
-        type: {type: string, enum: [user, api_key]}
-        id: {type: string}
-        label: {type: string}
-    ServiceUseCorrection:
-      type: object
-      required: [id, commandId, serviceUseId, quantity, reason, source, actor, createdAt]
-      properties:
-        id: {type: string, format: uuid}
-        commandId: {type: string, format: uuid}
-        serviceUseId: {type: string, format: uuid}
-        quantity: {type: string}
-        reason: {type: string}
-        source: {type: string, enum: [dashboard, api]}
-        actor: {$ref: "#/components/schemas/ServiceUseActor"}
-        createdAt: {type: string, format: date-time}
-    ServiceUse:
-      type: object
-      required: [id, commandId, enrollmentId, meter, quantity, note, source, actor, createdAt, correction]
-      properties:
-        id: {type: string, format: uuid}
-        commandId: {type: string, format: uuid}
-        enrollmentId: {type: string, format: uuid}
-        meter: {type: string}
-        quantity: {type: string}
-        note: {type: string}
-        source: {type: string, enum: [dashboard, api]}
-        actor: {$ref: "#/components/schemas/ServiceUseActor"}
-        createdAt: {type: string, format: date-time}
-        correction:
-          oneOf:
-            - {$ref: "#/components/schemas/ServiceUseCorrection"}
-            - {type: "null"}
-    ServiceUseBalance:
-      type: object
-      required: [meter, balance]
-      properties:
-        meter: {type: string}
-        balance: {type: string}
-    ServiceUsePermissions:
-      type: object
-      required: [canRecord, canCorrect]
-      properties:
-        canRecord: {type: boolean}
-        canCorrect: {type: boolean}
-    ServiceUseResult:
-      type: object
-      required: [use, balance]
-      properties:
-        use: {$ref: "#/components/schemas/ServiceUse"}
-        balance: {$ref: "#/components/schemas/ServiceUseBalance"}
-    ServiceUseCorrectionResult:
-      type: object
-      required: [correction, balance]
-      properties:
-        correction: {$ref: "#/components/schemas/ServiceUseCorrection"}
-        balance: {$ref: "#/components/schemas/ServiceUseBalance"}
-    ServiceUseHistory:
-      type: object
-      required: [items, balances, permissions, nextCursor]
-      properties:
-        items: {type: array, items: {$ref: "#/components/schemas/ServiceUse"}}
-        balances: {type: array, items: {$ref: "#/components/schemas/ServiceUseBalance"}}
-        permissions: {$ref: "#/components/schemas/ServiceUsePermissions"}
-        nextCursor:
-          oneOf:
-            - {type: string}
-            - {type: "null"}
     WalletBalance:
       type: object
       required: [meter, balance, total]
@@ -3541,7 +3768,7 @@ components:
       type: object
       required: [enabled]
       description: >
-        Cart recovery (preview cart_recovery; docs/state-machines/checkout.md). A buyer who typed an e-mail and left is reminded an hour later and once more before the checkout expires, the second time with `couponId`.
+        Cart recovery (docs/state-machines/checkout.md). A buyer who typed an e-mail and left is reminded an hour later and once more before the checkout expires, the second time with `couponId`.
 
       properties:
         enabled: {type: boolean}
@@ -3630,7 +3857,7 @@ components:
           maxItems: 10
           items: {type: string, format: uuid}
           description: >
-            Makes a link the buyer picks one option from: two to ten price options, of this product or of others of the account, the first this product's, which the page opens on. Each must be on sale and charged upfront. Not with `productVersionId`: each choice follows its option's current version. In preview (`multi_product_links`); 404 `link_choices_unavailable` otherwise.
+            Makes a link the buyer picks one option from: two to ten price options, of this product or of others of the account, the first this product's, which the page opens on. Each must be on sale and charged upfront. Not with `productVersionId`: each choice follows its option's current version.
 
     InlineProductSpec:
       type: object
@@ -3926,7 +4153,7 @@ components:
         dimensions:
           allOf: [{$ref: "#/components/schemas/PriceDimensions"}]
           description: >
-            Splits the price by an event property. 403 `usage_dimensions_unavailable` until the Account has the `usage_dimensions` preview; 422 on `dimensions` when the split cannot be rated.
+            Splits the price by an event property. 422 on `dimensions` when the split cannot be rated.
 
         currency:
           type: string
@@ -3946,7 +4173,7 @@ components:
       type: object
       required: [key, values]
       description: >
-        Rates each value of one event metadata property on its own, e.g. tokens priced per AI model (preview `usage_dimensions`). Each listed value is rated alone, with its own tiers, and bills its own invoice line ("Tokens · gpt-4o"). Usage whose value is not listed, or whose event lacks the property, is rated together at the price's own model and bills one line ("Tokens · other"). Late usage is priced on top of what its value already billed in its period. Not allowed on a `flat` price. A customer's rate card replaces the whole price, split included: that customer's usage bills on one line at the rate card. A plan's usage component cannot point at a split price. Values compare as the property's text (`1` is "1", never "1.0").
+        Rates each value of one event metadata property on its own, e.g. tokens priced per AI model. Each listed value is rated alone, with its own tiers, and bills its own invoice line ("Tokens · gpt-4o"). Usage whose value is not listed, or whose event lacks the property, is rated together at the price's own model and bills one line ("Tokens · other"). Late usage is priced on top of what its value already billed in its period. Not allowed on a `flat` price. A customer's rate card replaces the whole price, split included: that customer's usage bills on one line at the rate card. A plan's usage component cannot point at a split price. Values compare as the property's text (`1` is "1", never "1.0").
 
       properties:
         key:
@@ -4070,6 +4297,79 @@ components:
         metadata: {type: object, additionalProperties: true}
         creditAlertSent: {type: boolean}
         createdAt: {type: string, format: date-time}
+    SalesSummary:
+      type: object
+      required: [from, to, currencies]
+      properties:
+        from: {type: string, format: date-time}
+        to: {type: string, format: date-time}
+        currencies:
+          type: array
+          items:
+            type: object
+            required: [currency, sales, charged, tax, infiFee, net, held, refunds, refunded]
+            properties:
+              currency: {type: string}
+              sales: {type: integer}
+              charged: {type: string, description: What buyers paid, tax included.: null}
+              tax: {type: string}
+              infiFee: {type: string}
+              net: {type: string}
+              held: {type: string, description: The part of the net waiting for something before it accrues.}
+              refunds: {type: integer}
+              refunded: {type: string}
+    CatalogRead:
+      type: object
+      required: [products, productsHasMore, links]
+      properties:
+        products:
+          type: array
+          items: {type: object, additionalProperties: true}
+        productsHasMore: {type: boolean}
+        links:
+          type: array
+          items: {type: object, additionalProperties: true}
+    PayoutStatus:
+      type: object
+      required: [balances, asOf, payouts]
+      properties:
+        balances:
+          type: array
+          items:
+            type: object
+            required: [currency, available, pending, review, held, processing, paid, reserve, receivable]
+            properties:
+              currency: {type: string}
+              available: {type: string}
+              pending: {type: string}
+              review: {type: string}
+              held: {type: string}
+              processing: {type: string}
+              paid: {type: string}
+              reserve: {type: string}
+              receivable: {type: string}
+              releasable: {type: string}
+        asOf: {type: string, format: date-time}
+        payouts:
+          type: array
+          items: {type: object, additionalProperties: true}
+    ReceivingStatus:
+      type: object
+      required: [registration, registered]
+      properties:
+        registration: {type: string, enum: [draft, kyc_pending, submitted, rejected, approved]}
+        registered: {type: boolean}
+    PaymentLinkCreated:
+      type: object
+      required: [id, productId, token, active, createdAt]
+      properties:
+        id: {type: string, format: uuid}
+        productId: {$ref: "#/components/schemas/ProductId"}
+        token: {type: string}
+        active: {type: boolean}
+        createdAt: {type: string, format: date-time}
+        url: {type: string, description: The address to share.}
+      additionalProperties: true
     PaymentList:
       type: object
       required: [data, nextCursor]
@@ -4333,7 +4633,7 @@ components:
       properties:
         id: {$ref: '#/components/schemas/InvoiceId'}
         customerId: {type: [string, "null"], format: uuid, description: "Product enrollment (subscription invoices)."}
-        payerId: {oneOf: [{$ref: '#/components/schemas/CustomerId'}, {type: 'null'}], description: "Tenant-level customer (ad-hoc invoices)."}
+        payerId: {oneOf: [{$ref: '#/components/schemas/CustomerId'}, {type: 'null'}], description: "Tenant-level customer who pays the invoice."}
         subscriptionId: {oneOf: [{$ref: '#/components/schemas/SubscriptionId'}, {type: 'null'}]}
         invoiceNumber: {type: [string, "null"]}
         status:
@@ -4357,37 +4657,6 @@ components:
         lineItems:
           type: array
           items: {$ref: "#/components/schemas/InvoiceLineItem"}
-    CreateInvoiceRequest:
-      type: object
-      required: [payerId]
-      properties:
-        draft:
-          type: boolean
-          description: Keep it an editor draft (no number, no event, not sent). `lineItems` is required otherwise.
-        payerId: {$ref: '#/components/schemas/CustomerId', description: "Tenant customer (payer) id, from POST /metering/customers."}
-        currency: {type: string, description: "ISO 4217; defaults to BRL."}
-        dueDate: {type: [string, "null"], format: date-time}
-        send: {type: boolean, description: "Emit invoice.sent (email the payer) after finalize."}
-        successUrl: {type: [string, "null"], description: "Hosted checkout returns here after payment."}
-        cancelUrl: {type: [string, "null"]}
-        lineItems:
-          type: array
-          items:
-            type: object
-            required: [description, amount]
-            properties:
-              description: {type: string}
-              quantity: {type: string, description: "Defaults to 1."}
-              unitPrice: {type: string}
-              amount: {type: string, description: "Line total (decimal)."}
-    FromUsageRequest:
-      type: object
-      required: [customerId, from, to]
-      properties:
-        customerId: {type: string, format: uuid, description: "Enrollment id (product_customers.id) usage is keyed on."}
-        from: {type: string, format: date-time}
-        to: {type: string, format: date-time}
-        send: {type: boolean, description: "Finalize + email the invoice (invoice.sent)."}
     CreateProductInvoiceRequest:
       type: object
       required: [customer]
@@ -4407,125 +4676,6 @@ components:
         send: {type: boolean}
         successUrl: {type: [string, "null"]}
         cancelUrl: {type: [string, "null"]}
-    CreditNoteRequest:
-      type: object
-      additionalProperties: false
-      required: [amount, reason]
-      properties:
-        amount: {type: string, description: Decimal amount in the invoice's currency, up to two places.: null, example: "5.00"}
-        reason: {type: string, maxLength: 200, description: Shown on the credit line of the next bill.}
-    CreditNote:
-      type: object
-      required: [id, invoiceId, description, amount, onInvoiceId, onInvoiceStatus, issuedAt]
-      properties:
-        id: {type: string, format: uuid}
-        invoiceId: {type: string, description: The paid invoice credited.}
-        description: {type: string}
-        amount: {type: string, description: What was credited, positive.: null}
-        onInvoiceId: {type: string, description: The bill the credit sits on.}
-        onInvoiceStatus: {type: string, description: draft until that bill is issued.}
-        onInvoiceNumber: {type: [string, "null"]}
-        issuedAt: {type: string, format: date-time}
-    CreditNoteList:
-      type: object
-      required: [creditNotes, remaining]
-      properties:
-        creditNotes: {type: array, items: {$ref: "#/components/schemas/CreditNote"}}
-        remaining:
-          type: string
-          description: >
-            What a credit note may still credit, as a decimal string: the total less the notes not on a voided bill and less what refunds and chargebacks already gave back. A note on a voided bill was refunded when the subscription ended.
-
-    AmendmentTerms:
-      type: object
-      required: [productVersionId, version, currency]
-      properties:
-        productVersionId: {type: string, format: uuid}
-        version: {type: integer}
-        basePrice: {type: string, description: "Recurring price; absent when usage only."}
-        commitmentAmount: {type: string, description: "Minimum per period; absent when none."}
-        currency: {type: string}
-    SubscriptionAmendment:
-      type: object
-      required: [subscriptionId, amendable, current]
-      properties:
-        subscriptionId: {$ref: '#/components/schemas/SubscriptionId'}
-        amendable:
-          type: boolean
-          description: >
-            A new amendment would be taken: no plan, active or trialing, not ending at period end. A scheduled one can be canceled either way.
-
-        current: {$ref: "#/components/schemas/AmendmentTerms"}
-        scheduled:
-          type: object
-          required: [to, effectiveAt, priceIncrease]
-          properties:
-            to: {$ref: "#/components/schemas/AmendmentTerms"}
-            effectiveAt: {type: string, format: date-time}
-            priceIncrease:
-              type: boolean
-              description: The buyer was e-mailed and the change waits at least 14 days.
-    SubscriptionPriceChangeScheduledData:
-      type: object
-      description: >
-        Body of subscription.price_change_scheduled. A price increase was scheduled on the subscription and the buyer's notice was durably requested in the same transaction.
-
-      required: [subscriptionId, productVersionId, effectiveAt]
-      properties:
-        subscriptionId: {$ref: '#/components/schemas/SubscriptionId'}
-        productVersionId: {type: string, format: uuid}
-        effectiveAt: {type: string, format: date-time}
-    PriceSimulation:
-      type: object
-      required: [productVersionId, currency, since, until, current, proposed, difference, periods, customers, skipped, truncated]
-      properties:
-        productVersionId: {type: string, format: uuid}
-        currency: {type: string}
-        since: {type: string, format: date-time}
-        until: {type: string, format: date-time}
-        current: {type: string, description: "What the periods rate at the version each subscription is on today (not the invoiced totals)."}
-        proposed: {type: string, description: "What they would have rated at the proposal."}
-        difference: {type: string, description: "proposed − current."}
-        periods: {type: integer}
-        skipped: {type: integer}
-        truncated: {type: boolean, description: "Only the newest 2000 periods were rated."}
-        customers:
-          type: array
-          items:
-            type: object
-            required: [subscriptionId, customerId, periods, current, proposed, difference]
-            properties:
-              subscriptionId: {$ref: '#/components/schemas/SubscriptionId'}
-              customerId: {type: string}
-              name: {type: string}
-              email: {type: string}
-              periods: {type: integer}
-              current: {type: string}
-              proposed: {type: string}
-              difference: {type: string}
-    SubscriptionPriceChangeCanceledData:
-      type: object
-      description: >
-        Body of subscription.price_change_canceled. A price increase the buyer was notified of was canceled, or replaced by a change that raises nothing; the buyer's notice that it is off was durably requested in the same transaction. Carries the withdrawn version and date.
-
-      required: [subscriptionId, productVersionId, effectiveAt]
-      properties:
-        subscriptionId: {$ref: '#/components/schemas/SubscriptionId'}
-        productVersionId: {type: string, format: uuid}
-        effectiveAt: {type: string, format: date-time}
-    UsageThreshold:
-      type: object
-      required: [usageThreshold, currency, billedInPeriod]
-      properties:
-        usageThreshold:
-          type: [string, "null"]
-          description: The threshold, or null when the subscription bills only at its boundary.
-        currency: {type: string, example: BRL}
-        billedInPeriod:
-          type: string
-          description: What partial bills charged in the open period; the period's bill deducts it.
-        periodStart: {type: string, format: date-time}
-        periodEnd: {type: string, format: date-time}
     UpcomingInvoice:
       type: object
       required: [currency, subtotal, total, periodStart, periodEnd, billingMode, asOf, endsAtPeriodEnd, outcome, lineItems]
@@ -4642,8 +4792,7 @@ components:
 
       oneOf:
         - $ref: "#/components/schemas/PublicStripeElementsPaymentOption"
-        - $ref: "#/components/schemas/PublicBankTransferPaymentOption"
-        - $ref: "#/components/schemas/PublicCryptoPaymentOption"
+        - $ref: "#/components/schemas/PublicMoonPayPaymentOption"
     PublicStripeElementsPaymentOption:
       type: object
       additionalProperties: false
@@ -4655,87 +4804,28 @@ components:
         method: {type: string, const: card}
         provider: {type: string, const: infi_stripe_uk}
         flow: {type: string, const: stripe_elements}
-    PublicBankTransferPaymentOption:
+    PublicMoonPayPaymentOption:
       type: object
       additionalProperties: false
       description: >
-        A bank transfer to BEINFI LTD's Wise account in the Order's currency (bank-transfer.md), behind the `cycle` preview, on a one-off invoice. The charge answers with `bankTransfer`: where to send the money and the exact amount, which is what matches the credit to this Order.
+        A card or any token through MoonPay Commerce into BEINFI LTD's MoonPay wallet (moonpay-payment.md), on a one-off Order in USD. The charge answers with `moonpay`: the token MoonPay's checkout widget mounts on.
 
       required: [method, provider, flow]
       properties:
-        method: {type: string, const: bank_transfer}
-        provider: {type: string, const: infi_wise_uk}
-        flow: {type: string, const: bank_transfer}
-    PublicCryptoPaymentOption:
+        method: {type: string, const: moonpay}
+        provider: {type: string, const: moonpay_commerce}
+        flow: {type: string, const: moonpay_checkout}
+    MoonPayCheckout:
       type: object
       additionalProperties: false
       description: >
-        USDC or USDT sent straight to BEINFI LTD's wallet on an EVM chain (crypto-payment.md), behind the `crypto_payments` preview, on a one-off Order in USD. The charge answers with `crypto`: the address and the exact amount, whose last digits match the transfer to this Order.
+        A MoonPay Commerce charge for the Order's total. The page mounts MoonPay's widget on `chargeToken`; only MoonPay's webhook, read back by Infi, confirms the payment. Valid until `expiresAt`.
 
-      required: [method, provider, flow]
+      required: [paymentId, chargeToken, expiresAt]
       properties:
-        method: {type: string, const: crypto}
-        provider: {type: string, const: infi_crypto}
-        flow: {type: string, const: crypto_transfer}
-    CryptoInstructions:
-      type: object
-      additionalProperties: false
-      description: >
-        What the buyer's wallet needs. The amount is exact to 6 decimals: Infi recognises the transfer by it, so a different amount is not matched. The network fee is the buyer's, on top. Valid until `expiresAt`.
-
-      required: [paymentId, address, amount, currency, networks, expiresAt]
-      properties:
-        paymentId: {type: string, format: uuid}
-        address: {type: string, example: "0x00000000000000000000000000000000000beef1"}
-        amount: {type: string, example: "29.000417"}
-        currency: {type: string, example: USD}
+        paymentId: {type: string}
+        chargeToken: {type: string}
         expiresAt: {type: string, format: date-time}
-        networks:
-          type: array
-          items:
-            type: object
-            additionalProperties: false
-            required: [name, label, chainId, tokens]
-            properties:
-              name: {type: string, example: base}
-              label: {type: string, example: Base}
-              chainId: {type: integer, format: int64, example: 8453, description: EIP-155 chain id a connected wallet switches to.}
-              tokens:
-                type: array
-                items:
-                  type: object
-                  additionalProperties: false
-                  required: [symbol, contract, decimals]
-                  properties:
-                    symbol: {type: string, example: USDC}
-                    contract: {type: string}
-                    decimals: {type: integer, format: int32, example: 6, description: The contract's decimals; the exact amount is sent in these units.}
-    BankTransferAccount:
-      type: object
-      additionalProperties: false
-      description: BEINFI LTD's Wise account in one currency; only the fields that currency uses are set.
-      required: [accountHolder]
-      properties:
-        accountHolder: {type: string}
-        bankName: {type: string}
-        bankAddress: {type: string}
-        accountNumber: {type: string}
-        routingNumber: {type: string}
-        sortCode: {type: string}
-        iban: {type: string}
-        swift: {type: string}
-    BankTransferInstructions:
-      type: object
-      additionalProperties: false
-      description: >
-        What the buyer's bank needs. The amount is exact, to the cent: Infi recognises the transfer by it. The reference helps staff when a transfer arrives off by a cent.
-
-      required: [account, amount, currency, reference]
-      properties:
-        account: {$ref: "#/components/schemas/BankTransferAccount"}
-        amount: {type: string, example: "99.99"}
-        currency: {type: string, example: USD}
-        reference: {type: string, example: "ACME INV-0012"}
     TaxCategory:
       type: string
       enum: [digital_general, saas, ebook, online_course, live_virtual_training, video_subscription, software_download, digital_images]
@@ -4785,7 +4875,7 @@ components:
         invoiceId: {$ref: '#/components/schemas/InvoiceId'}
         provider: {type: string, example: infi_stripe_uk}
         providerId: {type: [string, "null"]}
-        method: {type: string, enum: [pix, card, bank_transfer, crypto]}
+        method: {type: string, enum: [pix, card, moonpay]}
         amount: {type: string}
         currency: {type: string}
         status:
@@ -4800,7 +4890,7 @@ components:
           type: [string, "null"]
           enum: [insufficient_funds, do_not_honor, card_declined, authentication_required, card_expired, card_stolen, card_invalid, mandate_revoked, mandate_refused, brand_changed, provider_error, provider_timeout, superseded, expired, null]
           description: >
-            Why a failed charge failed, normalized. Never the provider's own message — that stops at the adapter. `superseded` is not a refusal: the buyer abandoned this charge to pay the same invoice another way. `expired` is not a refusal either: a bank transfer nobody paid in time, or whose invoice stopped being payable. Null on a payment that did not fail, and on one that failed before the reason was recorded. Append-only vocabulary: an unrecognized value must render as a generic failure, never break the client.
+            Why a failed charge failed, normalized. Never the provider's own message — that stops at the adapter. `superseded` is not a refusal: the buyer abandoned this charge to pay the same invoice another way. `expired` is not a refusal either: an attempt nobody paid in time, or whose invoice stopped being payable. Null on a payment that did not fail, and on one that failed before the reason was recorded. Append-only vocabulary: an unrecognized value must render as a generic failure, never break the client.
 
         failedAt:
           type: [string, "null"]
@@ -4818,7 +4908,7 @@ components:
         payer:
           type: ["object", "null"]
           description: >
-            Who paid, resolved through the invoice (ad-hoc invoices name a tenant customer directly, subscription invoices name a product enrollment). Present only on the tenant-facing dashboard reads — GET /billing/payments and GET /billing/payments/{paymentID}. Null when the invoice has no resolvable customer.
+            Who paid, resolved through the invoice (its payer, else the customer of the product enrollment it bills). Present only on the tenant-facing dashboard reads — GET /billing/payments and GET /billing/payments/{paymentID}. Null when the invoice has no resolvable customer.
 
           properties:
             id: {$ref: '#/components/schemas/CustomerId'}
@@ -4874,11 +4964,14 @@ components:
       type: object
       required: [version, text]
       description: >
-        Present when the charge needs the buyer to waive withdrawal (plan 6f): the page shows `text` beside a box the buyer ticks before paying, and sends `withdrawalWaiver: true`. In Portuguese (`wd-v1`) for a buyer from Brazil or of unknown country, in English (`wd-v1-en`) for any other.
+        Present when the charge needs the buyer to waive withdrawal (plan 6f): the page shows `text` beside a box the buyer ticks before paying, and sends `withdrawalWaiver: true`. In Portuguese (`wd-v1`) for a buyer from Brazil or of unknown country, in English (`wd-v1-en`) for any other. New Orders get `wd-v2` (`wd-v2-en`): the box carries the short `summary` and `text`, the full wording, opens from a link; the Order records both.
 
       properties:
         version: {type: string, example: wd-v1}
         text: {type: string}
+        summary:
+          type: string
+          description: The short line beside the box (wd-v2 only).
     CheckoutMandate:
       type: object
       required: [version, text]
@@ -4940,116 +5033,6 @@ components:
           type: [string, "null"]
           description: Decimal string. Per payer per day, across top-up policies.
         updatedAt: {type: [string, "null"], format: date-time}
-    PersonalLinkView:
-      type: object
-      description: >
-        An imported subscriber's personal link (backend ADR 0079): the one e-mail that may use it, the day of the first charge (nothing is charged before) and whether it can still be used.
-
-      required: [email, firstChargeAt, status]
-      properties:
-        email: {type: string}
-        firstChargeAt: {type: string, format: date-time}
-        status: {type: string, enum: [open, used, subscribed, expired]}
-    SubscriberImportFile:
-      type: object
-      required: [csv]
-      properties:
-        csv: {type: string, description: The Lemon Squeezy subscriptions export, as text.: null}
-        filename: {type: string}
-    SubscriberImportRow:
-      type: object
-      required: [line, externalId, email, planKey, plan, status, outcome]
-      properties:
-        line: {type: integer}
-        externalId: {type: string}
-        email: {type: string}
-        name: {type: string}
-        planKey: {type: string}
-        plan: {type: string}
-        status: {type: string}
-        renewsAt: {type: string, format: date-time}
-        outcome: {type: string, enum: [import, skip, invalid]}
-        reason: {type: string}
-    SubscriberImportPlan:
-      type: object
-      required: [key, label, subscribers]
-      properties:
-        key: {type: string}
-        label: {type: string}
-        subscribers: {type: integer}
-    SubscriberImportOption:
-      type: object
-      required: [optionId, optionName, productId, productName, billingCycle, currency]
-      properties:
-        optionId: {type: string, format: uuid}
-        optionName: {type: string}
-        productId: {type: string, format: uuid}
-        productName: {type: string}
-        billingCycle: {type: string}
-        price: {type: string}
-        currency: {type: string}
-    SubscriberImportPreview:
-      type: object
-      required: [rows, plans, options]
-      properties:
-        rows: {type: array, items: {$ref: "#/components/schemas/SubscriberImportRow"}}
-        plans: {type: array, items: {$ref: "#/components/schemas/SubscriberImportPlan"}}
-        options: {type: array, items: {$ref: "#/components/schemas/SubscriberImportOption"}}
-    SubscriberImportCommit:
-      allOf:
-        - $ref: "#/components/schemas/SubscriberImportFile"
-        - type: object
-          required: [mappings]
-          properties:
-            mappings:
-              type: array
-              items:
-                type: object
-                required: [planKey]
-                properties:
-                  planKey: {type: string}
-                  optionId: {type: [string, "null"], format: uuid}
-    SubscriberImportResult:
-      type: object
-      required: [importId, created, updated, unchanged, rows]
-      properties:
-        importId: {type: string, format: uuid}
-        created: {type: integer}
-        updated: {type: integer}
-        unchanged: {type: integer}
-        rows: {type: array, items: {$ref: "#/components/schemas/SubscriberImportRow"}}
-    ImportedSubscriber:
-      type: object
-      required: [id, externalId, email, plan, productId, productName, optionId, optionName, renewsAt, linkUrl, state, invitations, cancelOnLemonSqueezy]
-      properties:
-        id: {type: string, format: uuid}
-        externalId: {type: string}
-        email: {type: string}
-        name: {type: string}
-        plan: {type: string}
-        productId: {type: string, format: uuid}
-        productName: {type: string}
-        optionId: {type: string, format: uuid}
-        optionName: {type: string}
-        renewsAt: {type: string, format: date-time}
-        linkUrl: {type: string}
-        state: {type: string, enum: [not_invited, invited, subscribed, link_used, expired]}
-        invitations: {type: integer}
-        lastInvitedAt: {type: string, format: date-time}
-        cancelOnLemonSqueezy: {type: boolean}
-    SubscriberInviteResult:
-      type: object
-      required: [invited, skipped]
-      properties:
-        invited: {type: integer}
-        skipped:
-          type: array
-          items:
-            type: object
-            required: [id, reason]
-            properties:
-              id: {type: string, format: uuid}
-              reason: {type: string, enum: [subscribed, link_used, expired, recently_invited, invitation_limit]}
     PaymentLinkView:
       type: object
       description: Public display payload for a payment link's landing page.
@@ -5082,12 +5065,11 @@ components:
             True when the offer is a credit package (a one-off sale whose product grants credits when paid) and the UK Ltd collects it: the page may offer "automatic top-up", and the charge then takes `autoTopup: true` to save the card under the mandate. Always present.
 
         withdrawalWaiver: {$ref: "#/components/schemas/WithdrawalWaiver"}
-        personal: {$ref: "#/components/schemas/PersonalLinkView"}
         unavailableReason:
           type: string
-          enum: [product_not_available, buyer_country_required, buyer_country_sanctioned, supplier_country_required, collection_unavailable, country_mismatch, invoice_not_payable, usage_needs_billing_cycle, usage_not_sold_by_link]
+          enum: [product_not_available, buyer_country_required, buyer_country_sanctioned, supplier_country_required, collection_unavailable, country_mismatch, invoice_not_payable, usage_needs_billing_cycle]
           description: >
-            Why this purchase cannot currently accept payment. Missing buyer country allows collecting contact first. Supplier country can also be missing, or the product may still require UK approval (ADR 0026). `buyer_country_sanctioned`: the declared buyer country is under comprehensive sanctions (product policy P.3); paying is refused with a 422 of the same code. `usage_needs_billing_cycle`: a usage option with no billing cycle, which a link cannot sell. `usage_not_sold_by_link`: a usage option on an account that does not sell usage by link (preview `usage_links`). Every sale is the UK Ltd's (ADR 0072).
+            Why this purchase cannot currently accept payment. Missing buyer country allows collecting contact first. Supplier country can also be missing, or the product may still require UK approval (ADR 0026). `buyer_country_sanctioned`: the declared buyer country is under comprehensive sanctions (product policy P.3); paying is refused with a 422 of the same code. `usage_needs_billing_cycle`: a usage option with no billing cycle, which a link cannot sell. Every sale is the UK Ltd's (ADR 0072).
 
         acceptsPayments:
           type: boolean
@@ -5240,9 +5222,9 @@ components:
       description: Response to creating/reusing a link checkout session (step 1).
       required: [sessionId, product, status, expiresAt, testMode, paymentOptions, cardEnabled, acceptsPayments]
       properties:
-        crypto:
-          $ref: "#/components/schemas/CryptoInstructions"
-          description: The Order's open crypto attempt (preview `crypto_payments`), so a buyer who resumes the session sees the same address and exact amount.
+        moonpay:
+          $ref: "#/components/schemas/MoonPayCheckout"
+          description: The Order's open MoonPay charge, so a buyer who resumes the session mounts the same widget.
         buyerCountry:
           type: string
           description: The stored country; a resumed materialized purchase preserves its original value.
@@ -5264,12 +5246,11 @@ components:
             True when the offer is a credit package (a one-off sale whose product grants credits when paid) and the UK Ltd collects it: the page may offer "automatic top-up", and the charge then takes `autoTopup: true` to save the card under the mandate. Always present.
 
         withdrawalWaiver: {$ref: "#/components/schemas/WithdrawalWaiver"}
-        personal: {$ref: "#/components/schemas/PersonalLinkView"}
         unavailableReason:
           type: string
-          enum: [product_not_available, buyer_country_required, buyer_country_sanctioned, supplier_country_required, collection_unavailable, country_mismatch, invoice_not_payable, usage_needs_billing_cycle, usage_not_sold_by_link]
+          enum: [product_not_available, buyer_country_required, buyer_country_sanctioned, supplier_country_required, collection_unavailable, country_mismatch, invoice_not_payable, usage_needs_billing_cycle]
           description: >
-            Why this purchase cannot currently accept payment. Missing buyer country allows collecting contact first. Supplier country can also be missing, or the product may still require UK approval (ADR 0026). `buyer_country_sanctioned`: the declared buyer country is under comprehensive sanctions (product policy P.3); paying is refused with a 422 of the same code. `usage_needs_billing_cycle`: a usage option with no billing cycle, which a link cannot sell. `usage_not_sold_by_link`: a usage option on an account that does not sell usage by link (preview `usage_links`). Every sale is the UK Ltd's (ADR 0072).
+            Why this purchase cannot currently accept payment. Missing buyer country allows collecting contact first. Supplier country can also be missing, or the product may still require UK approval (ADR 0026). `buyer_country_sanctioned`: the declared buyer country is under comprehensive sanctions (product policy P.3); paying is refused with a 422 of the same code. `usage_needs_billing_cycle`: a usage option with no billing cycle, which a link cannot sell. Every sale is the UK Ltd's (ADR 0072).
 
         acceptsPayments:
           type: boolean
@@ -5335,11 +5316,11 @@ components:
         `method` is validated server-side and answers **422** (not 400) when missing, outside the enum, or not offered in the checkout's `paymentOptions`. The current UK integration offers only `card`. A request for `pix` is refused rather than converted to card, before creating an Order, updating payer tax ID, or preparing a payment.
 
       properties:
-        method: {type: string, enum: [pix, card, bank_transfer, crypto]}
+        method: {type: string, enum: [pix, card, moonpay]}
         postalCode:
           type: string
           description: >
-            With `bank_transfer` or `crypto` from the US or Canada: Stripe Tax places the sale by it. Missing there answers 422 `postal_code_required`.
+            With `moonpay` from the US or Canada: Stripe Tax places the sale by it. Missing there answers 422 `postal_code_required`.
 
         remember:
           type: boolean
@@ -5350,6 +5331,11 @@ components:
           type: string
           description: >
             The wording the payer saw — echo `remember.version` from the checkout read. What the server records as the version accepted.
+
+        rememberToken:
+          type: string
+          description: >
+            The device token this browser already holds (ADR 0091), sent with `remember` on a link session charge. When it belongs to the same buyer, that token is refreshed (profile and expiry) instead of a second one; otherwise it is left untouched and a new one is issued. Ignored on an invoice charge.
 
         surface:
           type: string
@@ -5824,7 +5810,7 @@ components:
       type: object
       required: [paymentMethod, currency, marginPercent, marginFixed]
       properties:
-        paymentMethod: {type: string, enum: [card, bank_transfer, crypto, pix, boleto]}
+        paymentMethod: {type: string, enum: [card, pix, boleto, moonpay]}
         currency: {type: string, pattern: "^[A-Z]{3}$"}
         marginPercent: {type: string, example: "1.0000"}
         marginFixed: {type: string, example: "0.00"}
@@ -5836,7 +5822,7 @@ components:
         reason: {type: string, enum: [referral, negotiated, launch_2027]}
         paymentMethod:
           type: [string, "null"]
-          enum: [card, bank_transfer, crypto, pix, boleto, null]
+          enum: [card, pix, boleto, moonpay, null]
           description: Null covers every method.
         marginPercent: {type: string, example: "4.0000"}
         marginFixed:
@@ -6134,6 +6120,33 @@ components:
                 secret: {type: string, description: Only when the key was minted by this call.}
                 name: {type: string}
                 reused: {type: boolean, description: The project already held this key; no secret is returned.}
+    SignupAttribution:
+      type: object
+      description: >
+        The ad click the dashboard kept from the landing page. Optional, read on live only: the first live account is reported to the ad platforms (Meta and Google Ads) as a signup, with the request's IP and user agent. Nothing here is stored. A value over 500 characters is dropped.
+
+      properties:
+        utmSource: {type: string}
+        utmMedium: {type: string}
+        utmCampaign: {type: string}
+        utmContent: {type: string}
+        cta:
+          type: string
+          description: >
+            The landing block the signup started from. `usd_account` (the dollar account's waitlist) is also reported as a lead.
+
+        landingUrl:
+          type: string
+          description: The page the visitor first landed on.
+        fbc:
+          type: string
+          description: Meta's click id cookie (`_fbc`), or one built from `fbclid`.
+        fbp:
+          type: string
+          description: Meta's browser id cookie (`_fbp`).
+        gclid: {type: string}
+        gbraid: {type: string}
+        wbraid: {type: string}
     SessionBootstrapRequest:
       type: object
       required: [accountName]
@@ -6178,6 +6191,8 @@ components:
         signupNote:
           type: string
           description: What would make getting paid from abroad easier for them. Optional; cut to 1000 characters.
+        attribution:
+          $ref: '#/components/schemas/SignupAttribution'
     SessionBootstrapResponse:
       type: object
       required: [email, tenant, user]
@@ -6406,28 +6421,6 @@ components:
       properties:
         value: {type: string}
         source: {type: string, enum: [link, product, business, default]}
-    ProductInventory:
-      type: object
-      required: [tracked, onHand, movements]
-      properties:
-        tracked: {type: boolean}
-        onHand: {type: integer, format: int64, description: The sum of the movements. Negative after an oversell.}
-        movements:
-          type: array
-          description: The latest 100, newest first.
-          items:
-            type: object
-            required: [id, kind, quantity, createdAt]
-            properties:
-              id: {type: string, format: uuid}
-              kind: {type: string, enum: [in, out, count, sale]}
-              quantity: {type: integer, format: int32, description: Signed.}
-              reason: {type: string}
-              paymentId: {type: string, description: The sale's payment.}
-              createdAt: {type: string, format: date-time}
-    DiscoverCategory:
-      type: string
-      enum: [education, software, templates, ebooks, audio, communities, services, other]
     SupportReply:
       type: object
       required: [body]
@@ -6469,192 +6462,6 @@ components:
         createdAt: {type: string, format: date-time}
         lastMessageAt: {type: string, format: date-time}
         resolvedAt: {type: string, format: date-time}
-    DiscoverProfile:
-      type: object
-      required: [status, eligible, category, description, products]
-      properties:
-        status: {type: string, enum: [off, listed, removed]}
-        eligible: {type: boolean}
-        ineligibleReason: {type: string, enum: [not_live, not_admitted, no_approved_product]}
-        category:
-          oneOf:
-            - $ref: "#/components/schemas/DiscoverCategory"
-            - type: "null"
-        description: {type: [string, "null"]}
-        removedReason: {type: string, description: "Why staff removed it, while removed."}
-        products:
-          type: array
-          items:
-            type: object
-            required: [productId, name, currency, hidden, eligible]
-            properties:
-              productId: {type: string}
-              name: {type: string}
-              currency: {type: string}
-              hidden: {type: boolean}
-              eligible: {type: boolean, description: "Approved in review and in a currency the UK Ltd charges."}
-              linkUrl: {type: string, description: "Discover's payment link, while listed and shown."}
-    SiteCatalogChoice:
-      type: object
-      required: [mode]
-      properties:
-        mode: {type: string, enum: [all, chosen]}
-        order: {type: array, maxItems: 200, items: {type: string}, description: "Product ids, in the order the site shows them."}
-        hidden: {type: array, maxItems: 200, items: {type: string}, description: "Product ids an `all` site leaves out."}
-        hiddenOptions: {type: array, maxItems: 200, items: {type: string, format: uuid}, description: Price option ids this site leaves out.}
-        description: {type: [string, "null"], maxLength: 500, description: "The site's text below the business name; empty clears it."}
-    SiteCatalogView:
-      type: object
-      required: [mode, description, products]
-      properties:
-        mode: {type: string, enum: [all, chosen]}
-        description: {type: [string, "null"]}
-        products:
-          type: array
-          items:
-            type: object
-            required: [productId, name, sellable, onSite, options]
-            properties:
-              productId: {type: string}
-              name: {type: string}
-              sellable: {type: boolean, description: One of its options can sell.}
-              reason: {type: string, enum: [hidden, not_approved, not_sold, unsupported_model], description: Why it cannot sell.}
-              onSite: {type: boolean}
-              options:
-                type: array
-                items:
-                  type: object
-                  required: [id, name, price, currency, pricingModel, billingCycle, isDefault, sellable, onSite]
-                  properties:
-                    id: {type: string, format: uuid}
-                    name: {type: string}
-                    price: {type: [string, "null"]}
-                    currency: {type: string}
-                    pricingModel: {type: string}
-                    billingCycle: {type: [string, "null"]}
-                    isDefault: {type: boolean}
-                    sellable: {type: boolean}
-                    reason: {type: string, enum: [hidden, not_approved, not_sold, unsupported_model]}
-                    onSite: {type: boolean}
-    SiteField:
-      type: object
-      required: [key, type, label]
-      properties:
-        key: {type: string}
-        type: {type: string, enum: [text, textarea, url, color, toggle, choice, list, image, video, datetime, embed], description: "image holds a key from POST /catalog/images/presign; video a YouTube or Vimeo link; datetime an RFC 3339 instant; embed a Calendly, Cal.com, Tally or Typeform link."}
-        label: {type: object, additionalProperties: {type: string}}
-        hint: {type: object, additionalProperties: {type: string}}
-        group: {type: string}
-        max: {type: integer, description: "The longest text, or the most items of a list."}
-        item: {type: array, items: {$ref: "#/components/schemas/SiteField"}, description: "A list item's fields."}
-        options: {type: array, items: {type: string}, description: "A choice's values; the first is its default."}
-        default: {}
-    SitePage:
-      type: object
-      required: [theme, sections]
-      properties:
-        theme: {type: object, additionalProperties: true, description: "accent, mode, font, buttons, radius, width (schema.theme)."}
-        sections:
-          type: array
-          maxItems: 20
-          items:
-            type: object
-            required: [type]
-            additionalProperties: true
-            properties:
-              type: {type: string, description: "One of schema.sections[].type; the rest are that type's fields."}
-    SiteSectionType:
-      type: object
-      required: [type, label, description, fields]
-      properties:
-        type: {type: string}
-        label: {type: object, additionalProperties: {type: string}}
-        description: {type: object, additionalProperties: {type: string}}
-        fields: {type: array, items: {$ref: "#/components/schemas/SiteField"}}
-    SiteSettings:
-      type: object
-      required: [template, schema, page]
-      properties:
-        template: {type: [string, "null"]}
-        schema:
-          type: object
-          required: [theme, sections]
-          properties:
-            theme: {type: array, items: {$ref: "#/components/schemas/SiteField"}}
-            sections: {type: array, items: {$ref: "#/components/schemas/SiteSectionType"}}
-        page:
-          oneOf:
-            - {$ref: "#/components/schemas/SitePage"}
-            - {type: "null"}
-    HostedSiteDeploy:
-      type: object
-      required: [deployId, status]
-      properties:
-        deployId: {type: string, format: uuid}
-        status: {type: string, enum: [deploying, live, failed]}
-        files: {type: integer}
-        bytes: {type: integer}
-        failure: {type: string, description: "Why it failed: refused_by_provider or interrupted."}
-        createdAt: {type: string, format: date-time}
-        finishedAt: {type: string, format: date-time}
-    HostedSite:
-      type: object
-      required: [slug, url, live]
-      properties:
-        slug: {type: string}
-        url: {type: string}
-        live: {type: boolean}
-        template: {type: [string, "null"], description: "The template the site's files came from; null when they are its own (written by hand or by the AI)."}
-        latestDeploy: {$ref: "#/components/schemas/HostedSiteDeploy"}
-        deploy: {$ref: "#/components/schemas/HostedSiteDeploy"}
-    PublicSiteCatalog:
-      type: object
-      required: [site, name, logoUrl, appearance, description, products]
-      properties:
-        site: {type: string}
-        name: {type: string}
-        logoUrl: {type: [string, "null"]}
-        appearance:
-          type: object
-          required: [accentColor, backgroundColor, font, radius]
-          properties:
-            accentColor: {type: string}
-            backgroundColor: {type: string}
-            font: {type: string}
-            radius: {type: string}
-        description: {type: [string, "null"]}
-        products:
-          type: array
-          items:
-            type: object
-            required: [productId, name, description, imageUrl, price, currency, type, pricingModel, billingCycle, buttonText, buyUrl]
-            properties:
-              productId: {type: string}
-              name: {type: string}
-              description: {type: [string, "null"]}
-              imageUrl: {type: [string, "null"]}
-              price: {type: [string, "null"], description: "The lead option's price (the default option when it shows, else the first that does), two decimals; null for usage pricing."}
-              currency: {type: string, description: The lead option's currency.}
-              type: {type: string}
-              pricingModel: {type: string, description: The lead option's pricing model.}
-              billingCycle: {type: [string, "null"], description: The lead option's cycle.}
-              buttonText: {type: [string, "null"], description: "The product's purchase button text; null uses the page's default."}
-              buyUrl: {type: string, description: The lead option's store link checkout URL.}
-              options:
-                type: array
-                description: The options that show, in order, each sold by its own store link (ADR 0062).
-                items:
-                  type: object
-                  required: [id, name, price, currency, pricingModel, billingCycle, isDefault, buyUrl]
-                  properties:
-                    id: {type: string, format: uuid}
-                    name: {type: string}
-                    price: {type: [string, "null"]}
-                    currency: {type: string}
-                    pricingModel: {type: string}
-                    billingCycle: {type: [string, "null"]}
-                    isDefault: {type: boolean}
-                    buyUrl: {type: string}
     AppearanceResolution:
       type: object
       required: [business, product, link, defaults, effective]
@@ -6739,9 +6546,9 @@ components:
             maskedDestination: {type: string}
             expiresAt: {type: string}
         humanUrl: {type: string, description: The hosted page for the same link.}
-        crypto:
-          $ref: "#/components/schemas/CryptoInstructions"
-          description: The session's open crypto payment, so a reloaded page shows where to send it again.
+        moonpay:
+          $ref: "#/components/schemas/MoonPayCheckout"
+          description: The session's open MoonPay charge, so a reloaded page mounts the same widget.
     CheckoutAction:
       type: object
       required: [id, type, label, inputSchema]
@@ -6857,27 +6664,6 @@ components:
         consumedLastPeriod: {type: string, description: "Decimal; units debited from this balance in the previous period."}
         periodStart: {type: string, format: date-time, description: "When the current period began. Periods are calendar months in UTC."}
         buyUrl: {type: string, description: "Path of the public checkout where the buyer can buy more of this balance: /pay/{slug}/links/{token}, the store's active link to a credit package granting this meter. Absent when the store sells none."}
-    PortalServiceUsePage:
-      type: object
-      additionalProperties: false
-      required: [items, nextCursor]
-      properties:
-        items:
-          type: array
-          items: {$ref: "#/components/schemas/PortalServiceUse"}
-        nextCursor: {type: [string, "null"]}
-    PortalServiceUse:
-      type: object
-      additionalProperties: false
-      required: [id, productName, serviceName, unit, quantity, usedAt, correctedAt]
-      properties:
-        id: {type: string, format: uuid, description: Opaque stable service-use fact ID.}
-        productName: {type: string}
-        serviceName: {type: string}
-        unit: {type: string}
-        quantity: {type: string, description: Decimal.}
-        usedAt: {type: string, format: date-time}
-        correctedAt: {type: [string, "null"], format: date-time, description: When the use was corrected; null if not corrected.}
     PortalOpenInvoice:
       type: object
       required: [id, description, currency, total, amountDue, payUrl]
@@ -6931,6 +6717,25 @@ components:
       properties:
         challengeId: {type: string, format: uuid}
         code: {type: string, pattern: "^[0-9]{6}$"}
+    BuyerRememberToken:
+      type: object
+      required: [rememberToken]
+      properties:
+        rememberToken: {type: string, description: The device token a remembered charge returned (ADR 0091).}
+        locale:
+          type: string
+          description: >
+            Language of a mailed code: pt-BR or en. Absent or unsupported → Accept-Language → pt-BR.
+
+    RecognizedBuyer:
+      type: object
+      required: [email]
+      properties:
+        email: {type: string, format: email}
+        phone: {type: string}
+        name: {type: string, description: Only for a purchase remembered under text v2.}
+        country: {type: string, description: ISO 3166-1 alpha-2; only under text v2.}
+        taxId: {type: string, description: CPF/CNPJ as typed; only under text v2.}
     CLIProject:
       type: object
       required: [projectId]
@@ -6993,19 +6798,6 @@ components:
           type: string
           description: expired, refunded, charged_back, manual, or subscription_<status>.
         grants: {type: array, items: {$ref: "#/components/schemas/AccessGrant"}}
-    CommunityIntegration:
-      type: object
-      required: [id, provider, accessKey, externalId, status, createdAt]
-      properties:
-        id: {type: string, format: uuid}
-        provider: {type: string, enum: [telegram, discord, github]}
-        accessKey: {type: string}
-        externalId: {type: string, description: Telegram chat id, Discord guild id or GitHub owner/repo.: null}
-        roleId: {type: string, description: Discord role id, or the GitHub permission (pull: null, triage: null, push: null, maintain).: null}
-        inviteUrl: {type: string}
-        title: {type: string}
-        status: {type: string, enum: [active, disabled]}
-        createdAt: {type: string, format: date-time}
     TeamRole:
       type: string
       enum:
