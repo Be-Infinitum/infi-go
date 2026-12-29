@@ -734,6 +734,54 @@ func (e PaymentLinkChoicePricingModel) Valid() bool {
 	}
 }
 
+// Defines values for PaymentLinkOfferBillingCycle.
+const (
+	PaymentLinkOfferBillingCycleAnnual      PaymentLinkOfferBillingCycle = "annual"
+	PaymentLinkOfferBillingCycleLessThannil PaymentLinkOfferBillingCycle = "<nil>"
+	PaymentLinkOfferBillingCycleMonthly     PaymentLinkOfferBillingCycle = "monthly"
+	PaymentLinkOfferBillingCycleWeekly      PaymentLinkOfferBillingCycle = "weekly"
+)
+
+// Valid indicates whether the value is a known member of the PaymentLinkOfferBillingCycle enum.
+func (e PaymentLinkOfferBillingCycle) Valid() bool {
+	switch e {
+	case PaymentLinkOfferBillingCycleAnnual:
+		return true
+	case PaymentLinkOfferBillingCycleLessThannil:
+		return true
+	case PaymentLinkOfferBillingCycleMonthly:
+		return true
+	case PaymentLinkOfferBillingCycleWeekly:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for PaymentLinkOfferPricingModel.
+const (
+	PaymentLinkOfferPricingModelOneTime      PaymentLinkOfferPricingModel = "one_time"
+	PaymentLinkOfferPricingModelPrepaid      PaymentLinkOfferPricingModel = "prepaid"
+	PaymentLinkOfferPricingModelSubscription PaymentLinkOfferPricingModel = "subscription"
+	PaymentLinkOfferPricingModelUsage        PaymentLinkOfferPricingModel = "usage"
+)
+
+// Valid indicates whether the value is a known member of the PaymentLinkOfferPricingModel enum.
+func (e PaymentLinkOfferPricingModel) Valid() bool {
+	switch e {
+	case PaymentLinkOfferPricingModelOneTime:
+		return true
+	case PaymentLinkOfferPricingModelPrepaid:
+		return true
+	case PaymentLinkOfferPricingModelSubscription:
+		return true
+	case PaymentLinkOfferPricingModelUsage:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ProductPricingModel.
 const (
 	ProductPricingModelOneTime      ProductPricingModel = "one_time"
@@ -1940,8 +1988,8 @@ type AffiliateCommission struct {
 	Currency *string                 `json:"currency,omitempty"`
 	Type     AffiliateCommissionType `json:"type"`
 
-	// Value Up to two decimals; a percent is above 0 and up to 100
-	Value string `json:"value"`
+	// Value An amount, rate or quantity a request carries: a plain decimal string. No exponent (`1e2`), at most 22 digits before the point and 100 characters; anything else is 422 on the field.
+	Value DecimalInput `json:"value"`
 }
 
 // AffiliateCommissionType defines model for AffiliateCommission.Type.
@@ -2093,7 +2141,7 @@ type CatalogRead struct {
 
 // Checkout defines model for Checkout.
 type Checkout struct {
-	// AffiliateCode The affiliate the sale is attributed to
+	// AffiliateCode The affiliate the sale is attributed to, when one was.
 	AffiliateCode *string   `json:"affiliateCode,omitempty"`
 	AmountDue     string    `json:"amountDue"`
 	CancelUrl     *string   `json:"cancelUrl,omitempty"`
@@ -2113,7 +2161,7 @@ type Checkout struct {
 	// ProductId A product's id. Starts with `prod_`; the rest is 22 base62 characters. A bare UUID is still accepted as input while clients move over.
 	ProductId *ProductId `json:"productId,omitempty"`
 
-	// Status The invoice's own status (`open`, `paid`, `void`, ...). There is no checkout status of its own.
+	// Status The invoice's own status (`open`, `paid`, `void`, ...). The first payment of a subscription is `pending` until it is made. There is no checkout status of its own.
 	Status     string  `json:"status"`
 	SuccessUrl *string `json:"successUrl,omitempty"`
 	Total      string  `json:"total"`
@@ -2127,11 +2175,11 @@ type CheckoutCreateRequest struct {
 	// AffiliateCode Attributes the sale to an approved affiliate of your open affiliate program: the code they share as `?aff=`. A code that names none is ignored, never refused; the answer's `affiliateCode` says what was kept.
 	AffiliateCode *string `json:"affiliateCode,omitempty"`
 
-	// Amount A decimal string; overrides the product's published price.
-	Amount    *string `json:"amount,omitempty"`
-	CancelUrl *string `json:"cancelUrl,omitempty"`
+	// Amount An amount, rate or quantity a request carries: a plain decimal string. No exponent (`1e2`), at most 22 digits before the point and 100 characters; anything else is 422 on the field.
+	Amount    *DecimalInput `json:"amount,omitempty"`
+	CancelUrl *string       `json:"cancelUrl,omitempty"`
 
-	// Currency ISO 4217; defaults to the product's currency.
+	// Currency ISO 4217; defaults to the product's currency. A product that renews takes no other.
 	Currency    *string                        `json:"currency,omitempty"`
 	Customer    CheckoutCreateRequest_Customer `json:"customer"`
 	Description *string                        `json:"description,omitempty"`
@@ -2201,7 +2249,7 @@ type CompanyConfigApplyResult struct {
 	ApprovalUrl *string               `json:"approvalUrl,omitempty"`
 	Revision    CompanyConfigRevision `json:"revision"`
 
-	// Secrets Signing secrets of the endpoints this apply created, shown once.
+	// Secrets Signing secrets of the endpoints this apply created, shown once. A retry with the same Idempotency-Key answers without them; rotate the endpoint's secret if the first response was lost.
 	Secrets *[]CompanyConfigApplyResult_Secrets `json:"secrets,omitempty"`
 }
 
@@ -2341,7 +2389,7 @@ type CompanyConfigRevisionStatus string
 // CompanyCurrency ISO 4217 code.
 type CompanyCurrency = string
 
-// CompanyDecimal A decimal number as a string; money is never a float.
+// CompanyDecimal A decimal number as a string; money is never a float. No exponent, at most 22 digits before the point.
 type CompanyDecimal = string
 
 // CompanyDocument Company as code (ADR 0025): the catalog and webhooks a tenant declares. POST /config/plan diffs it against the tenant; POST /config/apply applies the plan. Keys are identity: a product by key, a meter by key within its product, a webhook by URL. Money, identity, payout setup and secrets never go here.
@@ -2353,7 +2401,7 @@ type CompanyDocument struct {
 
 // CompanyGrant defines model for CompanyGrant.
 type CompanyGrant struct {
-	// Amount A decimal number as a string; money is never a float.
+	// Amount A decimal number as a string; money is never a float. No exponent, at most 22 digits before the point.
 	Amount CompanyDecimal `json:"amount"`
 	Meter  string         `json:"meter"`
 	On     CompanyGrantOn `json:"on"`
@@ -2389,7 +2437,7 @@ type CompanyPrice struct {
 	Model CompanyPriceModel `json:"model"`
 	Tiers *[]interface{}    `json:"tiers,omitempty"`
 
-	// UnitAmount A decimal number as a string; money is never a float.
+	// UnitAmount A decimal number as a string; money is never a float. No exponent, at most 22 digits before the point.
 	UnitAmount *CompanyDecimal `json:"unitAmount,omitempty"`
 }
 
@@ -2398,7 +2446,7 @@ type CompanyPriceModel string
 
 // CompanyProduct defines model for CompanyProduct.
 type CompanyProduct struct {
-	// BasePrice A decimal number as a string; money is never a float.
+	// BasePrice A decimal number as a string; money is never a float. No exponent, at most 22 digits before the point.
 	BasePrice *CompanyDecimal `json:"basePrice,omitempty"`
 
 	// BillingCycle Required for subscription and prepaid, refused otherwise.
@@ -2508,6 +2556,9 @@ type CustomerSummary struct {
 	Total     int64 `json:"total"`
 }
 
+// DecimalInput An amount, rate or quantity a request carries: a plain decimal string. No exponent (`1e2`), at most 22 digits before the point and 100 characters; anything else is 422 on the field.
+type DecimalInput = string
+
 // Deliverable defines model for Deliverable.
 type Deliverable struct {
 	ContentType *string         `json:"contentType,omitempty"`
@@ -2608,7 +2659,7 @@ type FacadeUsageEvent struct {
 	Timestamp  *time.Time `json:"timestamp,omitempty"`
 
 	// Value Decimal string.
-	Value *string `json:"value,omitempty"`
+	Value *DecimalInput `json:"value,omitempty"`
 	union json.RawMessage
 }
 
@@ -2639,7 +2690,7 @@ type LicenseActivateRequest struct {
 
 // LicenseAnswer defines model for LicenseAnswer.
 type LicenseAnswer struct {
-	// Error Lemon Squeezy's sentence
+	// Error Lemon Squeezy's sentence, or null
 	Error string `json:"error"`
 
 	// ErrorCode Infi's stable code: license_key_not_found, license_instance_not_found, license_key_disabled, license_key_expired, license_activation_limit, license_key_required, license_instance_name_required, license_instance_id_required, license_keys_not_available
@@ -2715,13 +2766,19 @@ type MeterUsage struct {
 	DimensionKey *string `json:"dimensionKey,omitempty"`
 
 	// Dimensions The split, as the bill will show it. `listed` false is the remainder rated at the price's own rate (value "" ). `totalAmount` is their sum.
-	Dimensions  *[]MeterUsage_Dimensions `json:"dimensions,omitempty"`
-	EventCount  int                      `json:"eventCount"`
-	Meter       string                   `json:"meter"`
-	MeterId     string                   `json:"meterId"`
-	TotalAmount *string                  `json:"totalAmount,omitempty"`
-	TotalValue  string                   `json:"totalValue"`
-	Unit        string                   `json:"unit"`
+	Dimensions *[]MeterUsage_Dimensions `json:"dimensions,omitempty"`
+	EventCount int                      `json:"eventCount"`
+	Meter      string                   `json:"meter"`
+	MeterId    string                   `json:"meterId"`
+
+	// PendingCredit What corrections took off bills already charged and no later bill gave back yet. Each next bill of the subscription takes off as much of it as it can hold, down to zero. It does not depend on `from` and `to`, and stays here when the subscription ends first. Absent when there is none.
+	PendingCredit *MeterUsage_PendingCredit `json:"pendingCredit,omitempty"`
+	TotalAmount   *string                   `json:"totalAmount,omitempty"`
+	TotalValue    string                    `json:"totalValue"`
+	Unit          string                    `json:"unit"`
+
+	// WithoutSubscription The part of `totalValue` no bill will charge. It happened while no subscription of the customer was in force to carry it (before a payment, in a pause, after the end, or under a subscription that sells no usage), or the subscription that carried it was canceled before billing it, late usage included. Below zero it is a correction that came after the end. Absent when there is none.
+	WithoutSubscription *string `json:"withoutSubscription,omitempty"`
 }
 
 // MeterUsage_Dimensions defines model for MeterUsage.Dimensions.
@@ -2730,6 +2787,12 @@ type MeterUsage_Dimensions struct {
 	TotalAmount string `json:"totalAmount"`
 	TotalValue  string `json:"totalValue"`
 	Value       string `json:"value"`
+}
+
+// MeterUsage_PendingCredit What corrections took off bills already charged and no later bill gave back yet. Each next bill of the subscription takes off as much of it as it can hold, down to zero. It does not depend on `from` and `to`, and stays here when the subscription ends first. Absent when there is none.
+type MeterUsage_PendingCredit struct {
+	Amount   string `json:"amount"`
+	Currency string `json:"currency"`
 }
 
 // MiddlewareError The middleware envelope — nested under `error`, correlation id named `request_id`. Emitted by 429 rate limiting, the Idempotency-Key 409, and a transaction-wrapper 500. A client parsing only the flat Error shape will read no message at all from these.
@@ -2766,13 +2829,19 @@ type NotFoundError struct {
 type Payment struct {
 	Amount string `json:"amount"`
 
-	// BuyerCountry ISO 3166-1 alpha-2 country the buyer paid from, as the checkout recorded it. On the tenant payment list only; absent when no checkout recorded a country.
+	// Attempt What became of a payment that failed, or that the buyer did not finish yet. On GET /billing/payments/{paymentID} only, while the status is `failed` or `pending`. `pending` with `linkActive` false: the link was turned off, so a card that was not sent yet no longer can be, and only a payment already under way still arrives.
+	Attempt *Payment_Attempt `json:"attempt,omitempty"`
+
+	// BuyerCountry ISO 3166-1 alpha-2 country the buyer paid from, as the checkout recorded it. On the tenant payment reads only; absent when no checkout recorded a country.
 	BuyerCountry *string `json:"buyerCountry,omitempty"`
 
 	// CheckoutAction How the buyer pays an Order sold by Infi's UK company as merchant of record (ADR 0018, amended 2026-10-16): a Stripe Checkout Session in elements mode, mounted on the Order's own page (also inside the embed). Present only on the create-charge response of such an Order, and on a repeat of it while the session is open (the same session comes back). Load Stripe.js with `publishableKey`, mount Elements on `clientSecret` and confirm with `redirect: "if_required"`: a card, 3DS included, stays on the page. Then read the payment's status back; only the provider's webhook confirms it. A redirect-based method returns to the Order's page; never trust its query string. The client secret is transient: not stored, not on later reads.
 	CheckoutAction *CheckoutSessionAction `json:"checkoutAction,omitempty"`
 	CreatedAt      time.Time              `json:"createdAt"`
 	Currency       string                 `json:"currency"`
+
+	// DuplicateOf ID of the payment that had already paid the same Order when this one was confirmed; absent on any other. A duplicate is refunded and never counted as sold. On the tenant's payment list and single read only.
+	DuplicateOf *string `json:"duplicateOf,omitempty"`
 
 	// FailedAt When the charge first moved to `failed`. Distinct from the provider's own event clock, which later events move.
 	FailedAt *time.Time `json:"failedAt,omitempty"`
@@ -2790,6 +2859,9 @@ type Payment struct {
 	InvoiceUrl *string       `json:"invoiceUrl,omitempty"`
 	Method     PaymentMethod `json:"method"`
 
+	// NetAmount `amount` less `refundedAmount`, present whenever that is, on the tenant's payment list and single read. For a confirmed payment that repeats no other, it is what the payments summary counts as sold.
+	NetAmount *string `json:"netAmount,omitempty"`
+
 	// Payer Who paid, resolved through the invoice (its payer, else the customer of the product enrollment it bills). Present only on the tenant-facing dashboard reads — GET /billing/payments and GET /billing/payments/{paymentID}. Null when the invoice has no resolvable customer.
 	Payer *Payment_Payer `json:"payer,omitempty"`
 
@@ -2805,11 +2877,34 @@ type Payment struct {
 	ProviderId *string `json:"providerId,omitempty"`
 
 	// RefundedAmount Total succeeded, non-reversed refunds so far, as a decimal string; absent when nothing was refunded. Partial refunds leave payment status `confirmed`; only a fully refunded aggregate sets `refunded`. Present on tenant-facing reads only.
-	RefundedAmount *string       `json:"refundedAmount,omitempty"`
-	Status         PaymentStatus `json:"status"`
+	RefundedAmount *string `json:"refundedAmount,omitempty"`
+
+	// Sale What the payment sold. On GET /billing/payments/{paymentID} only.
+	Sale   *Payment_Sale `json:"sale,omitempty"`
+	Status PaymentStatus `json:"status"`
 
 	// Switchable Whether this charge can still be released so the same invoice can be paid another way (ADR 0026) — true while it is pending, false once it confirmed or failed. Releasing cancels it at the provider where that is supported, and abandons it regardless where it is not. Transient: present on the create-charge response, not on later reads. The hosted checkout keeps the other payment methods clickable while it is true; treat a missing value as false.
 	Switchable bool `json:"switchable"`
+}
+
+// Payment_Attempt What became of a payment that failed, or that the buyer did not finish yet. On GET /billing/payments/{paymentID} only, while the status is `failed` or `pending`. `pending` with `linkActive` false: the link was turned off, so a card that was not sent yet no longer can be, and only a payment already under way still arrives.
+type Payment_Attempt struct {
+	LinkActive bool `json:"linkActive"`
+
+	// LinkId The payment link the buyer tried on. Null outside a checkout.
+	LinkId *string `json:"linkId"`
+
+	// PaidPaymentId The payment that settled it afterwards, when the buyer bought after all.
+	PaidPaymentId *PaymentId `json:"paidPaymentId"`
+
+	// ReminderDue Another reminder can still go out: the checkout is open, the buyer did not ask to stop and the link has reminders on.
+	ReminderDue bool `json:"reminderDue"`
+
+	// RemindersOn The link's reminder setting now.
+	RemindersOn bool `json:"remindersOn"`
+
+	// RemindersSent Reminders that really went out to the buyer.
+	RemindersSent int `json:"remindersSent"`
 }
 
 // PaymentFailureCode Why a failed charge failed, normalized. Never the provider's own message — that stops at the adapter. `superseded` is not a refusal: the buyer abandoned this charge to pay the same invoice another way. `expired` is not a refusal either: an attempt nobody paid in time, or whose invoice stopped being payable. Null on a payment that did not fail, and on one that failed before the reason was recorded. Append-only vocabulary: an unrecognized value must render as a generic failure, never break the client.
@@ -2825,6 +2920,22 @@ type Payment_Payer struct {
 	// Id A customer's id. Starts with `cus_`; the rest is 22 base62 characters. A bare UUID is still accepted as input while clients move over.
 	Id   *CustomerId `json:"id,omitempty"`
 	Name *string     `json:"name,omitempty"`
+}
+
+// Payment_Sale What the payment sold. On GET /billing/payments/{paymentID} only.
+type Payment_Sale struct {
+	// GuaranteeEndsAt When the buyer's refund window closes. Null before the payment and when the sale has none, as a renewal.
+	GuaranteeEndsAt *time.Time `json:"guaranteeEndsAt"`
+
+	// PayableFrom The first moment the sale can enter a payout: the minimum delay or the guarantee, whichever is longer. Null before the payment.
+	PayableFrom *time.Time `json:"payableFrom"`
+
+	// ProductId Null on a bill that names no product.
+	ProductId   *ProductId `json:"productId"`
+	ProductName *string    `json:"productName"`
+
+	// Renewal The payment renewed a subscription.
+	Renewal bool `json:"renewal"`
 }
 
 // PaymentStatus defines model for Payment.Status.
@@ -2853,6 +2964,9 @@ type PaymentLink struct {
 
 	// Label The merchant's own name for the link. Internal: the buyer never sees it.
 	Label *string `json:"label,omitempty"`
+
+	// Offer What a link that sells one option charges now, as the checkout resolves it. On the link lists only; absent when that price is no longer sold, and on a link with `choices`.
+	Offer *PaymentLinkOffer `json:"offer,omitempty"`
 
 	// OptionId The price option the link sells (ADR 0062). Without a productVersionId, the link sells the option's current version at pay time, and stops selling when the option is archived.
 	OptionId *string `json:"optionId,omitempty"`
@@ -2887,7 +3001,7 @@ type PaymentLinkChoice struct {
 	OptionId   string  `json:"optionId"`
 	OptionName string  `json:"optionName"`
 
-	// Price The option's current base price
+	// Price The option's current base price, a decimal string.
 	Price        *string                       `json:"price,omitempty"`
 	PricingModel PaymentLinkChoicePricingModel `json:"pricingModel"`
 	ProductName  string                        `json:"productName"`
@@ -2913,6 +3027,25 @@ type PaymentLinkCreated struct {
 	Url                  *string                `json:"url,omitempty"`
 	AdditionalProperties map[string]interface{} `json:"-"`
 }
+
+// PaymentLinkOffer What a link that sells one option charges now, as the checkout resolves it. On the link lists only; absent when that price is no longer sold, and on a link with `choices`.
+type PaymentLinkOffer struct {
+	BillingCycle *PaymentLinkOfferBillingCycle `json:"billingCycle"`
+	Currency     string                        `json:"currency"`
+
+	// Fixed True on a link that keeps the price it was made with (`productVersionId`); false on one that follows the product's current price.
+	Fixed bool `json:"fixed"`
+
+	// Price Decimal string; null when the price is by usage.
+	Price        *string                      `json:"price"`
+	PricingModel PaymentLinkOfferPricingModel `json:"pricingModel"`
+}
+
+// PaymentLinkOfferBillingCycle defines model for PaymentLinkOffer.BillingCycle.
+type PaymentLinkOfferBillingCycle string
+
+// PaymentLinkOfferPricingModel defines model for PaymentLinkOffer.PricingModel.
+type PaymentLinkOfferPricingModel string
 
 // PaymentLinkRecovery Cart recovery (docs/state-machines/checkout.md). A buyer who typed an e-mail and left is reminded an hour later and once more before the checkout expires, the second time with `couponId`.
 type PaymentLinkRecovery struct {
@@ -3029,9 +3162,9 @@ type ProductMediaType string
 
 // ProductOfferAllowance defines model for ProductOfferAllowance.
 type ProductOfferAllowance struct {
-	// Quantity Positive whole quantity of service units.
-	Quantity string `json:"quantity"`
-	Unit     string `json:"unit"`
+	// Quantity An amount, rate or quantity a request carries: a plain decimal string. No exponent (`1e2`), at most 22 digits before the point and 100 characters; anything else is 422 on the field.
+	Quantity DecimalInput `json:"quantity"`
+	Unit     string       `json:"unit"`
 }
 
 // ProductOfferUsage defines model for ProductOfferUsage.
@@ -3039,8 +3172,8 @@ type ProductOfferUsage struct {
 	Aggregation ProductOfferUsageAggregation `json:"aggregation"`
 	Unit        string                       `json:"unit"`
 
-	// UnitAmount Nonnegative decimal with at most eight fractional places.
-	UnitAmount string `json:"unitAmount"`
+	// UnitAmount An amount, rate or quantity a request carries: a plain decimal string. No exponent (`1e2`), at most 22 digits before the point and 100 characters; anything else is 422 on the field.
+	UnitAmount DecimalInput `json:"unitAmount"`
 
 	// ValueProperty Optional integration metadata. Metering sums each event's value; this does not extract an arbitrary JSON field.
 	ValueProperty *string `json:"valueProperty,omitempty"`
@@ -3052,7 +3185,7 @@ type ProductOfferUsageAggregation string
 // ProductOfferValues defines model for ProductOfferValues.
 type ProductOfferValues struct {
 	Allowance    *ProductOfferAllowance          `json:"allowance,omitempty"`
-	BasePrice    *string                         `json:"basePrice,omitempty"`
+	BasePrice    *DecimalInput                   `json:"basePrice,omitempty"`
 	BillingCycle *ProductOfferValuesBillingCycle `json:"billingCycle,omitempty"`
 
 	// Currency Always USD (ADR 0088); another currency answers 422 price_currency_must_be_usd.
@@ -3074,7 +3207,7 @@ type ProductOfferValuesPricingModel string
 
 // PublicSubscription defines model for PublicSubscription.
 type PublicSubscription struct {
-	// Amount The option's recurring price
+	// Amount The option's recurring price, a decimal string.
 	Amount            *string                          `json:"amount,omitempty"`
 	BillingCycle      PublicSubscriptionBillingCycle   `json:"billingCycle"`
 	CancelAtPeriodEnd bool                             `json:"cancelAtPeriodEnd"`
@@ -3164,7 +3297,7 @@ type SalesSummary struct {
 
 // SalesSummary_Currencies defines model for SalesSummary.Currencies.
 type SalesSummary_Currencies struct {
-	// Charged What buyers paid
+	// Charged What buyers paid, tax included.
 	Charged  string `json:"charged"`
 	Currency string `json:"currency"`
 
@@ -3312,8 +3445,8 @@ type VersionStatus string
 
 // VersionGrant defines model for VersionGrant.
 type VersionGrant struct {
-	// Amount Decimal string quantity to credit.
-	Amount string `json:"amount"`
+	// Amount An amount, rate or quantity a request carries: a plain decimal string. No exponent (`1e2`), at most 22 digits before the point and 100 characters; anything else is 422 on the field.
+	Amount DecimalInput `json:"amount"`
 
 	// Meter Catalog meter key (e.g. tokens). credits aliases the legacy CRD pool.
 	Meter string `json:"meter"`
@@ -3341,8 +3474,8 @@ type WalletBalances struct {
 
 // WalletMutationRequest defines model for WalletMutationRequest.
 type WalletMutationRequest struct {
-	// Amount Decimal string.
-	Amount string `json:"amount"`
+	// Amount An amount, rate or quantity a request carries: a plain decimal string. No exponent (`1e2`), at most 22 digits before the point and 100 characters; anything else is 422 on the field.
+	Amount DecimalInput `json:"amount"`
 
 	// ExpiresAt Credit only (#432). A future instant after which what is left of this grant is taken off the balance by the worker. Debits spend the soonest-expiring credit first.
 	ExpiresAt *time.Time `json:"expiresAt,omitempty"`
@@ -3458,7 +3591,7 @@ type IfMatchRequired = ErrorResponse
 type LicenseActivated struct {
 	Activated bool `json:"activated"`
 
-	// Error Lemon Squeezy's sentence
+	// Error Lemon Squeezy's sentence, or null
 	Error string `json:"error"`
 
 	// ErrorCode Infi's stable code: license_key_not_found, license_instance_not_found, license_key_disabled, license_key_expired, license_activation_limit, license_key_required, license_instance_name_required, license_instance_id_required, license_keys_not_available
@@ -3508,7 +3641,7 @@ type LicenseActivated_Meta struct {
 type LicenseDeactivated struct {
 	Deactivated bool `json:"deactivated"`
 
-	// Error Lemon Squeezy's sentence
+	// Error Lemon Squeezy's sentence, or null
 	Error string `json:"error"`
 
 	// ErrorCode Infi's stable code: license_key_not_found, license_instance_not_found, license_key_disabled, license_key_expired, license_activation_limit, license_key_required, license_instance_name_required, license_instance_id_required, license_keys_not_available
@@ -3556,7 +3689,7 @@ type LicenseDeactivated_Meta struct {
 
 // LicenseValidated defines model for LicenseValidated.
 type LicenseValidated struct {
-	// Error Lemon Squeezy's sentence
+	// Error Lemon Squeezy's sentence, or null
 	Error string `json:"error"`
 
 	// ErrorCode Infi's stable code: license_key_not_found, license_instance_not_found, license_key_disabled, license_key_expired, license_activation_limit, license_key_required, license_instance_name_required, license_instance_id_required, license_keys_not_available
@@ -3641,7 +3774,7 @@ type AffiliatesListEarnedCommissions200JSONResponseBody struct {
 
 // AffiliatesApplyParams defines parameters for AffiliatesApply.
 type AffiliatesApplyParams struct {
-	// IdempotencyKey Client-supplied key for safe retries. The first response for a key is stored and replayed verbatim on any retry with the same key.
+	// IdempotencyKey Client-supplied key for safe retries. The first response for a key is stored and replayed, with `Idempotent-Replayed: true`, on any retry with the same key by the same caller (the same API key, or the same person), for at least 30 days. After that the key is new and the request runs again, except that a refund, a wallet credit or debit, an invoice, a checkout and a subscription keep their key: repeating it answers what it already created. Another caller, another route or another body answers 409 `idempotency_key_reused`, including a retry sent with a new API key after the old one was rotated. A secret shown once is never stored: the replay has the same resource without it.
 	IdempotencyKey *IdempotencyKey `json:"Idempotency-Key,omitempty"`
 }
 
@@ -3669,7 +3802,7 @@ type AffiliatesListCommissions200JSONResponseBody struct {
 
 // AffiliatesSetProgramParams defines parameters for AffiliatesSetProgram.
 type AffiliatesSetProgramParams struct {
-	// IdempotencyKey Client-supplied key for safe retries. The first response for a key is stored and replayed verbatim on any retry with the same key.
+	// IdempotencyKey Client-supplied key for safe retries. The first response for a key is stored and replayed, with `Idempotent-Replayed: true`, on any retry with the same key by the same caller (the same API key, or the same person), for at least 30 days. After that the key is new and the request runs again, except that a refund, a wallet credit or debit, an invoice, a checkout and a subscription keep their key: repeating it answers what it already created. Another caller, another route or another body answers 409 `idempotency_key_reused`, including a retry sent with a new API key after the old one was rotated. A secret shown once is never stored: the replay has the same resource without it.
 	IdempotencyKey *IdempotencyKey `json:"Idempotency-Key,omitempty"`
 }
 
@@ -3680,7 +3813,7 @@ type AffiliatesSetCommissionJSONBody struct {
 
 // AffiliatesSetCommissionParams defines parameters for AffiliatesSetCommission.
 type AffiliatesSetCommissionParams struct {
-	// IdempotencyKey Client-supplied key for safe retries. The first response for a key is stored and replayed verbatim on any retry with the same key.
+	// IdempotencyKey Client-supplied key for safe retries. The first response for a key is stored and replayed, with `Idempotent-Replayed: true`, on any retry with the same key by the same caller (the same API key, or the same person), for at least 30 days. After that the key is new and the request runs again, except that a refund, a wallet credit or debit, an invoice, a checkout and a subscription keep their key: repeating it answers what it already created. Another caller, another route or another body answers 409 `idempotency_key_reused`, including a retry sent with a new API key after the old one was rotated. A secret shown once is never stored: the replay has the same resource without it.
 	IdempotencyKey *IdempotencyKey `json:"Idempotency-Key,omitempty"`
 }
 
@@ -3691,7 +3824,7 @@ type AffiliatesDecideJSONBody struct {
 
 // AffiliatesDecideParams defines parameters for AffiliatesDecide.
 type AffiliatesDecideParams struct {
-	// IdempotencyKey Client-supplied key for safe retries. The first response for a key is stored and replayed verbatim on any retry with the same key.
+	// IdempotencyKey Client-supplied key for safe retries. The first response for a key is stored and replayed, with `Idempotent-Replayed: true`, on any retry with the same key by the same caller (the same API key, or the same person), for at least 30 days. After that the key is new and the request runs again, except that a refund, a wallet credit or debit, an invoice, a checkout and a subscription keep their key: repeating it answers what it already created. Another caller, another route or another body answers 409 `idempotency_key_reused`, including a retry sent with a new API key after the old one was rotated. A secret shown once is never stored: the replay has the same resource without it.
 	IdempotencyKey *IdempotencyKey `json:"Idempotency-Key,omitempty"`
 }
 
@@ -3700,7 +3833,7 @@ type AffiliatesDecideJSONBodyAction string
 
 // CheckoutsCreateParams defines parameters for CheckoutsCreate.
 type CheckoutsCreateParams struct {
-	// IdempotencyKey Client-supplied key for safe retries. The first response for a key is stored and replayed verbatim on any retry with the same key.
+	// IdempotencyKey Client-supplied key for safe retries. The first response for a key is stored and replayed, with `Idempotent-Replayed: true`, on any retry with the same key by the same caller (the same API key, or the same person), for at least 30 days. After that the key is new and the request runs again, except that a refund, a wallet credit or debit, an invoice, a checkout and a subscription keep their key: repeating it answers what it already created. Another caller, another route or another body answers 409 `idempotency_key_reused`, including a retry sent with a new API key after the old one was rotated. A secret shown once is never stored: the replay has the same resource without it.
 	IdempotencyKey *IdempotencyKey `json:"Idempotency-Key,omitempty"`
 }
 
@@ -3715,7 +3848,7 @@ type ConfigApplyJSONBody struct {
 
 // ConfigApplyParams defines parameters for ConfigApply.
 type ConfigApplyParams struct {
-	// IdempotencyKey Client-supplied key for safe retries. The first response for a key is stored and replayed verbatim on any retry with the same key.
+	// IdempotencyKey Client-supplied key for safe retries. The first response for a key is stored and replayed, with `Idempotent-Replayed: true`, on any retry with the same key by the same caller (the same API key, or the same person), for at least 30 days. After that the key is new and the request runs again, except that a refund, a wallet credit or debit, an invoice, a checkout and a subscription keep their key: repeating it answers what it already created. Another caller, another route or another body answers 409 `idempotency_key_reused`, including a retry sent with a new API key after the old one was rotated. A secret shown once is never stored: the replay has the same resource without it.
 	IdempotencyKey *IdempotencyKey `json:"Idempotency-Key,omitempty"`
 
 	// IfMatch The `planHash` of the plan you reviewed, quoted. Absent answers 428.
@@ -3738,7 +3871,7 @@ type ConfigApply202JSONResponseBody struct {
 	PreviewUrl *string               `json:"previewUrl,omitempty"`
 	Revision   CompanyConfigRevision `json:"revision"`
 
-	// Secrets Signing secrets of the endpoints this apply created, shown once.
+	// Secrets Signing secrets of the endpoints this apply created, shown once. A retry with the same Idempotency-Key answers without them; rotate the endpoint's secret if the first response was lost.
 	Secrets *[]ConfigApply202JSONResponseBody_Secrets `json:"secrets,omitempty"`
 }
 
@@ -3767,7 +3900,7 @@ type CustomerSessionsCreateJSONBody struct {
 
 // CustomerSessionsCreateParams defines parameters for CustomerSessionsCreate.
 type CustomerSessionsCreateParams struct {
-	// IdempotencyKey Client-supplied key for safe retries. The first response for a key is stored and replayed verbatim on any retry with the same key.
+	// IdempotencyKey Client-supplied key for safe retries. The first response for a key is stored and replayed, with `Idempotent-Replayed: true`, on any retry with the same key by the same caller (the same API key, or the same person), for at least 30 days. After that the key is new and the request runs again, except that a refund, a wallet credit or debit, an invoice, a checkout and a subscription keep their key: repeating it answers what it already created. Another caller, another route or another body answers 409 `idempotency_key_reused`, including a retry sent with a new API key after the old one was rotated. A secret shown once is never stored: the replay has the same resource without it.
 	IdempotencyKey *IdempotencyKey `json:"Idempotency-Key,omitempty"`
 }
 
@@ -3790,7 +3923,7 @@ type CustomerSessionsRevokeJSONBody struct {
 
 // CustomerSessionsRevokeParams defines parameters for CustomerSessionsRevoke.
 type CustomerSessionsRevokeParams struct {
-	// IdempotencyKey Client-supplied key for safe retries. The first response for a key is stored and replayed verbatim on any retry with the same key.
+	// IdempotencyKey Client-supplied key for safe retries. The first response for a key is stored and replayed, with `Idempotent-Replayed: true`, on any retry with the same key by the same caller (the same API key, or the same person), for at least 30 days. After that the key is new and the request runs again, except that a refund, a wallet credit or debit, an invoice, a checkout and a subscription keep their key: repeating it answers what it already created. Another caller, another route or another body answers 409 `idempotency_key_reused`, including a retry sent with a new API key after the old one was rotated. A secret shown once is never stored: the replay has the same resource without it.
 	IdempotencyKey *IdempotencyKey `json:"Idempotency-Key,omitempty"`
 }
 
@@ -3878,7 +4011,7 @@ type CustomersCreateJSONBody struct {
 
 // CustomersCreateParams defines parameters for CustomersCreate.
 type CustomersCreateParams struct {
-	// IdempotencyKey Client-supplied key for safe retries. The first response for a key is stored and replayed verbatim on any retry with the same key.
+	// IdempotencyKey Client-supplied key for safe retries. The first response for a key is stored and replayed, with `Idempotent-Replayed: true`, on any retry with the same key by the same caller (the same API key, or the same person), for at least 30 days. After that the key is new and the request runs again, except that a refund, a wallet credit or debit, an invoice, a checkout and a subscription keep their key: repeating it answers what it already created. Another caller, another route or another body answers 409 `idempotency_key_reused`, including a retry sent with a new API key after the old one was rotated. A secret shown once is never stored: the replay has the same resource without it.
 	IdempotencyKey *IdempotencyKey `json:"Idempotency-Key,omitempty"`
 }
 
@@ -3909,7 +4042,7 @@ type CustomersCreateLeadJSONBody struct {
 
 // CustomersCreateLeadParams defines parameters for CustomersCreateLead.
 type CustomersCreateLeadParams struct {
-	// IdempotencyKey Client-supplied key for safe retries. The first response for a key is stored and replayed verbatim on any retry with the same key.
+	// IdempotencyKey Client-supplied key for safe retries. The first response for a key is stored and replayed, with `Idempotent-Replayed: true`, on any retry with the same key by the same caller (the same API key, or the same person), for at least 30 days. After that the key is new and the request runs again, except that a refund, a wallet credit or debit, an invoice, a checkout and a subscription keep their key: repeating it answers what it already created. Another caller, another route or another body answers 409 `idempotency_key_reused`, including a retry sent with a new API key after the old one was rotated. A secret shown once is never stored: the replay has the same resource without it.
 	IdempotencyKey *IdempotencyKey `json:"Idempotency-Key,omitempty"`
 }
 
@@ -3926,7 +4059,7 @@ type CustomersGetWallet200JSONResponseBody struct {
 
 // CustomersCreditWalletParams defines parameters for CustomersCreditWallet.
 type CustomersCreditWalletParams struct {
-	// IdempotencyKey Client-supplied key for safe retries. The first response for a key is stored and replayed verbatim on any retry with the same key.
+	// IdempotencyKey Client-supplied key for safe retries. The first response for a key is stored and replayed, with `Idempotent-Replayed: true`, on any retry with the same key by the same caller (the same API key, or the same person), for at least 30 days. After that the key is new and the request runs again, except that a refund, a wallet credit or debit, an invoice, a checkout and a subscription keep their key: repeating it answers what it already created. Another caller, another route or another body answers 409 `idempotency_key_reused`, including a retry sent with a new API key after the old one was rotated. A secret shown once is never stored: the replay has the same resource without it.
 	IdempotencyKey *IdempotencyKey `json:"Idempotency-Key,omitempty"`
 }
 
@@ -4303,7 +4436,7 @@ type LinksCreateJSONBody struct {
 
 // LinksCreateParams defines parameters for LinksCreate.
 type LinksCreateParams struct {
-	// IdempotencyKey Client-supplied key for safe retries. The first response for a key is stored and replayed verbatim on any retry with the same key.
+	// IdempotencyKey Client-supplied key for safe retries. The first response for a key is stored and replayed, with `Idempotent-Replayed: true`, on any retry with the same key by the same caller (the same API key, or the same person), for at least 30 days. After that the key is new and the request runs again, except that a refund, a wallet credit or debit, an invoice, a checkout and a subscription keep their key: repeating it answers what it already created. Another caller, another route or another body answers 409 `idempotency_key_reused`, including a retry sent with a new API key after the old one was rotated. A secret shown once is never stored: the replay has the same resource without it.
 	IdempotencyKey *IdempotencyKey `json:"Idempotency-Key,omitempty"`
 }
 
@@ -4323,7 +4456,7 @@ type LinksGetDraft412JSONResponseBodyErrorCode string
 
 // LinksSaveDraftParams defines parameters for LinksSaveDraft.
 type LinksSaveDraftParams struct {
-	// IdempotencyKey Client-supplied key for safe retries. The first response for a key is stored and replayed verbatim on any retry with the same key.
+	// IdempotencyKey Client-supplied key for safe retries. The first response for a key is stored and replayed, with `Idempotent-Replayed: true`, on any retry with the same key by the same caller (the same API key, or the same person), for at least 30 days. After that the key is new and the request runs again, except that a refund, a wallet credit or debit, an invoice, a checkout and a subscription keep their key: repeating it answers what it already created. Another caller, another route or another body answers 409 `idempotency_key_reused`, including a retry sent with a new API key after the old one was rotated. A secret shown once is never stored: the replay has the same resource without it.
 	IdempotencyKey *IdempotencyKey `json:"Idempotency-Key,omitempty"`
 
 	// IfMatch The `draftHash` you reviewed, quoted. Absent only creates.
@@ -4340,7 +4473,7 @@ type LinksSaveDraft412JSONResponseBodyErrorCode string
 
 // LinksPublishDraftParams defines parameters for LinksPublishDraft.
 type LinksPublishDraftParams struct {
-	// IdempotencyKey Client-supplied key for safe retries. The first response for a key is stored and replayed verbatim on any retry with the same key.
+	// IdempotencyKey Client-supplied key for safe retries. The first response for a key is stored and replayed, with `Idempotent-Replayed: true`, on any retry with the same key by the same caller (the same API key, or the same person), for at least 30 days. After that the key is new and the request runs again, except that a refund, a wallet credit or debit, an invoice, a checkout and a subscription keep their key: repeating it answers what it already created. Another caller, another route or another body answers 409 `idempotency_key_reused`, including a retry sent with a new API key after the old one was rotated. A secret shown once is never stored: the replay has the same resource without it.
 	IdempotencyKey *IdempotencyKey `json:"Idempotency-Key,omitempty"`
 
 	// IfMatch The `draftHash` you reviewed, quoted. Absent answers 428.
@@ -4402,7 +4535,7 @@ type ProductsGetDraft412JSONResponseBodyErrorCode string
 
 // ProductsSaveDraftParams defines parameters for ProductsSaveDraft.
 type ProductsSaveDraftParams struct {
-	// IdempotencyKey Client-supplied key for safe retries. The first response for a key is stored and replayed verbatim on any retry with the same key.
+	// IdempotencyKey Client-supplied key for safe retries. The first response for a key is stored and replayed, with `Idempotent-Replayed: true`, on any retry with the same key by the same caller (the same API key, or the same person), for at least 30 days. After that the key is new and the request runs again, except that a refund, a wallet credit or debit, an invoice, a checkout and a subscription keep their key: repeating it answers what it already created. Another caller, another route or another body answers 409 `idempotency_key_reused`, including a retry sent with a new API key after the old one was rotated. A secret shown once is never stored: the replay has the same resource without it.
 	IdempotencyKey *IdempotencyKey `json:"Idempotency-Key,omitempty"`
 
 	// IfMatch The `draftHash` you reviewed, quoted. Absent only creates.
@@ -4419,7 +4552,7 @@ type ProductsSaveDraft412JSONResponseBodyErrorCode string
 
 // ProductsPublishDraftParams defines parameters for ProductsPublishDraft.
 type ProductsPublishDraftParams struct {
-	// IdempotencyKey Client-supplied key for safe retries. The first response for a key is stored and replayed verbatim on any retry with the same key.
+	// IdempotencyKey Client-supplied key for safe retries. The first response for a key is stored and replayed, with `Idempotent-Replayed: true`, on any retry with the same key by the same caller (the same API key, or the same person), for at least 30 days. After that the key is new and the request runs again, except that a refund, a wallet credit or debit, an invoice, a checkout and a subscription keep their key: repeating it answers what it already created. Another caller, another route or another body answers 409 `idempotency_key_reused`, including a retry sent with a new API key after the old one was rotated. A secret shown once is never stored: the replay has the same resource without it.
 	IdempotencyKey *IdempotencyKey `json:"Idempotency-Key,omitempty"`
 
 	// IfMatch The `draftHash` you reviewed, quoted. Absent answers 428.
@@ -4442,13 +4575,13 @@ type ProductsPublishDraft412JSONResponseBodyErrorCode string
 
 // ProductsSetDeliverableParams defines parameters for ProductsSetDeliverable.
 type ProductsSetDeliverableParams struct {
-	// IdempotencyKey Client-supplied key for safe retries. The first response for a key is stored and replayed verbatim on any retry with the same key.
+	// IdempotencyKey Client-supplied key for safe retries. The first response for a key is stored and replayed, with `Idempotent-Replayed: true`, on any retry with the same key by the same caller (the same API key, or the same person), for at least 30 days. After that the key is new and the request runs again, except that a refund, a wallet credit or debit, an invoice, a checkout and a subscription keep their key: repeating it answers what it already created. Another caller, another route or another body answers 409 `idempotency_key_reused`, including a retry sent with a new API key after the old one was rotated. A secret shown once is never stored: the replay has the same resource without it.
 	IdempotencyKey *IdempotencyKey `json:"Idempotency-Key,omitempty"`
 }
 
 // ProductsCreateDeliverableUploadParams defines parameters for ProductsCreateDeliverableUpload.
 type ProductsCreateDeliverableUploadParams struct {
-	// IdempotencyKey Client-supplied key for safe retries. The first response for a key is stored and replayed verbatim on any retry with the same key.
+	// IdempotencyKey Client-supplied key for safe retries. The first response for a key is stored and replayed, with `Idempotent-Replayed: true`, on any retry with the same key by the same caller (the same API key, or the same person), for at least 30 days. After that the key is new and the request runs again, except that a refund, a wallet credit or debit, an invoice, a checkout and a subscription keep their key: repeating it answers what it already created. Another caller, another route or another body answers 409 `idempotency_key_reused`, including a retry sent with a new API key after the old one was rotated. A secret shown once is never stored: the replay has the same resource without it.
 	IdempotencyKey *IdempotencyKey `json:"Idempotency-Key,omitempty"`
 }
 
@@ -4477,19 +4610,19 @@ type SubscriptionsList200JSONResponseBody struct {
 
 // SubscriptionsCancelParams defines parameters for SubscriptionsCancel.
 type SubscriptionsCancelParams struct {
-	// IdempotencyKey Client-supplied key for safe retries. The first response for a key is stored and replayed verbatim on any retry with the same key.
+	// IdempotencyKey Client-supplied key for safe retries. The first response for a key is stored and replayed, with `Idempotent-Replayed: true`, on any retry with the same key by the same caller (the same API key, or the same person), for at least 30 days. After that the key is new and the request runs again, except that a refund, a wallet credit or debit, an invoice, a checkout and a subscription keep their key: repeating it answers what it already created. Another caller, another route or another body answers 409 `idempotency_key_reused`, including a retry sent with a new API key after the old one was rotated. A secret shown once is never stored: the replay has the same resource without it.
 	IdempotencyKey *IdempotencyKey `json:"Idempotency-Key,omitempty"`
 }
 
 // SubscriptionsChangeOptionParams defines parameters for SubscriptionsChangeOption.
 type SubscriptionsChangeOptionParams struct {
-	// IdempotencyKey Client-supplied key for safe retries. The first response for a key is stored and replayed verbatim on any retry with the same key.
+	// IdempotencyKey Client-supplied key for safe retries. The first response for a key is stored and replayed, with `Idempotent-Replayed: true`, on any retry with the same key by the same caller (the same API key, or the same person), for at least 30 days. After that the key is new and the request runs again, except that a refund, a wallet credit or debit, an invoice, a checkout and a subscription keep their key: repeating it answers what it already created. Another caller, another route or another body answers 409 `idempotency_key_reused`, including a retry sent with a new API key after the old one was rotated. A secret shown once is never stored: the replay has the same resource without it.
 	IdempotencyKey *IdempotencyKey `json:"Idempotency-Key,omitempty"`
 }
 
 // SubscriptionsUncancelParams defines parameters for SubscriptionsUncancel.
 type SubscriptionsUncancelParams struct {
-	// IdempotencyKey Client-supplied key for safe retries. The first response for a key is stored and replayed verbatim on any retry with the same key.
+	// IdempotencyKey Client-supplied key for safe retries. The first response for a key is stored and replayed, with `Idempotent-Replayed: true`, on any retry with the same key by the same caller (the same API key, or the same person), for at least 30 days. After that the key is new and the request runs again, except that a refund, a wallet credit or debit, an invoice, a checkout and a subscription keep their key: repeating it answers what it already created. Another caller, another route or another body answers 409 `idempotency_key_reused`, including a retry sent with a new API key after the old one was rotated. A secret shown once is never stored: the replay has the same resource without it.
 	IdempotencyKey *IdempotencyKey `json:"Idempotency-Key,omitempty"`
 }
 
@@ -4503,13 +4636,13 @@ type UsageGetParams struct {
 
 // UsageRecordParams defines parameters for UsageRecord.
 type UsageRecordParams struct {
-	// IdempotencyKey Client-supplied key for safe retries. The first response for a key is stored and replayed verbatim on any retry with the same key.
+	// IdempotencyKey Client-supplied key for safe retries. The first response for a key is stored and replayed, with `Idempotent-Replayed: true`, on any retry with the same key by the same caller (the same API key, or the same person), for at least 30 days. After that the key is new and the request runs again, except that a refund, a wallet credit or debit, an invoice, a checkout and a subscription keep their key: repeating it answers what it already created. Another caller, another route or another body answers 409 `idempotency_key_reused`, including a retry sent with a new API key after the old one was rotated. A secret shown once is never stored: the replay has the same resource without it.
 	IdempotencyKey *IdempotencyKey `json:"Idempotency-Key,omitempty"`
 }
 
 // WebhooksSubscribeParams defines parameters for WebhooksSubscribe.
 type WebhooksSubscribeParams struct {
-	// IdempotencyKey Client-supplied key for safe retries. The first response for a key is stored and replayed verbatim on any retry with the same key.
+	// IdempotencyKey Client-supplied key for safe retries. The first response for a key is stored and replayed, with `Idempotent-Replayed: true`, on any retry with the same key by the same caller (the same API key, or the same person), for at least 30 days. After that the key is new and the request runs again, except that a refund, a wallet credit or debit, an invoice, a checkout and a subscription keep their key: repeating it answers what it already created. Another caller, another route or another body answers 409 `idempotency_key_reused`, including a retry sent with a new API key after the old one was rotated. A secret shown once is never stored: the replay has the same resource without it.
 	IdempotencyKey *IdempotencyKey `json:"Idempotency-Key,omitempty"`
 }
 
